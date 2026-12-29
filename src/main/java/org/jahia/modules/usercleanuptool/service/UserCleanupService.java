@@ -70,7 +70,7 @@ public class UserCleanupService {
         return new UserCleanupService(template,
                 new OrphanDetector(users, groups, JahiaSitesService.getInstance(), new InternalNodes(template)),
                 new ExternalProviderRegistry(template, () -> JCRSessionFactory.getInstance().getProviderList(),
-                        new RegisteredProviders(() -> BundleUtils.getOsgiService(RegisteredProviders.SERVICE, null)),
+                        new RegisteredProviders(() -> BundleUtils.getOsgiService(RegisteredProviders.SERVICE_NAME, null)),
                         ldapConfigurations::withoutProvider, stoppedModules::find),
                 new LookupCaches(users, groups, CacheHelper::flushEhcacheByName), MAX_CHECKED);
     }
@@ -190,12 +190,16 @@ public class UserCleanupService {
         final String path = node.getPath();
         node.remove();
         session.save();
-        logger.info("User {} deleted the {} {}, which referred to {}", LogText.of(actor), lookup.getKind(), LogText.of(path), LogText.of(lookup.getReference()));
+        if (logger.isInfoEnabled()) {
+            logger.info("User {} deleted the {} {}, which referred to {}", LogText.of(actor), lookup.getKind(), LogText.of(path), LogText.of(lookup.getReference()));
+        }
         return new DeletionResult(id, path, Status.DELETED);
     }
 
     private static DeletionResult refuse(String id, String path, Status status, String actor) {
-        logger.warn("Refused to delete the node {} ({}) for user {}: {}", LogText.of(id), LogText.of(path), LogText.of(actor), status);
+        if (logger.isWarnEnabled()) {
+            logger.warn("Refused to delete the node {} ({}) for user {}: {}", LogText.of(id), LogText.of(path), LogText.of(actor), status);
+        }
         return new DeletionResult(id, path, status);
     }
 }

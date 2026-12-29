@@ -125,7 +125,9 @@ public class LdapConfigurationsTest {
 
     @Test
     public void failsWhenTheConfigurationsCannotBeRead() throws Exception {
-        assertThrows(IllegalStateException.class, () -> new LdapConfigurations(() -> null, () -> null, null).withoutProvider(Collections.emptySet()));
+        final LdapConfigurations withoutAdmin = new LdapConfigurations(() -> null, () -> null, null);
+        final Set<String> noKeys = Collections.emptySet();
+        assertThrows(IllegalStateException.class, () -> withoutAdmin.withoutProvider(noKeys));
         configure("1", FACTORY + "-corp.cfg");
         factory = new Object();
         assertThrows(IllegalStateException.class, () -> withoutProvider("ldap.corp"));

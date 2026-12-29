@@ -19,7 +19,7 @@ import org.jahia.services.content.JCRStoreProvider;
  */
 class RegisteredProviders implements Supplier<List<JCRStoreProvider>> {
 
-    static final String SERVICE = "org.jahia.modules.external.users.ExternalUserGroupService";
+    static final String SERVICE_NAME = "org.jahia.modules.external.users.ExternalUserGroupService";
 
     private final Supplier<Object> service;
 

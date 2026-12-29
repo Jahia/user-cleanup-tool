@@ -5,7 +5,6 @@ import java.util.List;
 import javax.jcr.RepositoryException;
 
 import org.jahia.modules.graphql.provider.dxm.security.GraphQLRequiresPermission;
-import org.jahia.modules.usercleanuptool.graphql.UserCleanupGqlException.Code;
 import org.jahia.modules.usercleanuptool.service.EntryKind;
 import org.jahia.modules.usercleanuptool.service.ExternalProvider;
 import org.jahia.modules.usercleanuptool.service.OrphanPage;
@@ -45,7 +44,7 @@ public class UserCleanupQuery {
             return service.getProviders();
         } catch (RepositoryException | IllegalStateException e) {
             logger.error("Cannot read the external providers", e);
-            throw new UserCleanupGqlException(Code.READ_FAILED);
+            throw UserCleanupError.READ_FAILED.toException();
         }
     }
 
@@ -60,15 +59,15 @@ public class UserCleanupQuery {
         final int start = offset == null ? 0 : offset;
         final int size = limit == null ? DEFAULT_LIMIT : limit;
         if (start < 0 || size < 1 || size > MAX_LIMIT) {
-            throw new UserCleanupGqlException(Code.INVALID_PAGE);
+            throw UserCleanupError.INVALID_PAGE.toException();
         }
         try {
             return service.getOrphans(kind, start, size);
         } catch (ProviderUnavailableException e) {
-            throw new UserCleanupGqlException(Code.PROVIDER_UNAVAILABLE);
+            throw UserCleanupError.PROVIDER_UNAVAILABLE.toException();
         } catch (RepositoryException e) {
             logger.error("Cannot list the orphan entries of kind {}", kind, e);
-            throw new UserCleanupGqlException(Code.READ_FAILED);
+            throw UserCleanupError.READ_FAILED.toException();
         }
     }
 }

@@ -19,6 +19,7 @@ import java.util.stream.Collectors;
 
 import javax.jcr.RepositoryException;
 
+import org.jahia.modules.graphql.provider.dxm.BaseGqlClientException;
 import org.jahia.modules.graphql.provider.dxm.security.GraphQLRequiresPermission;
 import org.jahia.modules.usercleanuptool.service.EntryKind;
 import org.jahia.modules.usercleanuptool.service.OrphanPage;
@@ -42,7 +43,7 @@ public class UserCleanupQueryTest {
     }
 
     static void assertCode(String code, ThrowingRunnable call) {
-        assertEquals(code, assertThrows(UserCleanupGqlException.class, call).getExtensions().get("code"));
+        assertEquals(code, assertThrows(BaseGqlClientException.class, call).getExtensions().get("code"));
     }
 
     static void assertAdminOnEveryField(Class<?> type, int expectedFields) {

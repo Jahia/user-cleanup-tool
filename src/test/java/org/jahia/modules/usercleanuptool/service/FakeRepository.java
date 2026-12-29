@@ -137,7 +137,7 @@ final class FakeRepository {
     }
 
     static void property(JCRNodeWrapper node, String name, String value) throws RepositoryException {
-        when(node.hasProperty(eq(name))).thenReturn(value != null);
-        when(node.getPropertyAsString(eq(name))).thenReturn(value);
+        when(node.hasProperty(name)).thenReturn(value != null);
+        when(node.getPropertyAsString(name)).thenReturn(value);
     }
 }
