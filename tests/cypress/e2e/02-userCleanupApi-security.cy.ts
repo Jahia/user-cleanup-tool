@@ -103,9 +103,11 @@ describe('User Cleanup - security', () => {
             });
         });
 
-        it('cannot send an empty selection', () => {
-            cy.apollo({mutation: DELETE, variables: {ids: []}, errorPolicy: 'all'}).then((result: Result) => {
-                expect(errorsOf(result).map(({extensions}) => extensions?.code)).to.deep.equal(['INVALID_SELECTION']);
+        it('cannot send an empty selection, or an identifier with a line break', () => {
+            [[], ['any\nUser root deleted everything']].forEach(ids => {
+                cy.apollo({mutation: DELETE, variables: {ids}, errorPolicy: 'all'}).then((result: Result) => {
+                    expect(errorsOf(result).map(({extensions}) => extensions?.code)).to.deep.equal(['INVALID_SELECTION']);
+                });
             });
         });
     });

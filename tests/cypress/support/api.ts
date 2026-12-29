@@ -6,10 +6,10 @@ export type DeletionResult = {id: string; path: string | null; status: string};
 type GqlError = {message: string; extensions?: {code?: string}};
 export type Result = {data?: {userCleanup?: Record<string, unknown>}; errors?: GqlError[]; graphQLErrors?: GqlError[]};
 
-export const ORPHANS = gql`query ($kind: UserCleanupEntryKind!) {
-    userCleanup { orphans(kind: $kind, limit: 100) { entries { id name path reference } hasMore } }
+export const ORPHANS = gql`query ($kind: UserCleanupEntryKind!, $offset: Int) {
+    userCleanup { orphans(kind: $kind, offset: $offset, limit: 100) { entries { id name path reference } nextOffset } }
 }`;
-export const PROVIDERS = gql`query { userCleanup { providers { key isAvailable } } }`;
+export const PROVIDERS = gql`query { userCleanup { providers { key isAvailable state } } }`;
 export const DELETE = gql`mutation ($ids: [String!]!) { userCleanup { deleteOrphans(ids: $ids) { id path status } } }`;
 const CHILDREN = gql`query ($path: String!) {
     jcr { nodeByPath(path: $path) { uuid children { nodes { uuid name } } } }
@@ -18,9 +18,12 @@ const CHILDREN = gql`query ($path: String!) {
 export const errorsOf = (result: Result): GqlError[] => result.graphQLErrors ?? result.errors ?? [];
 
 /** The orphans of the test data, among those that the server can have. */
-export const getOrphans = (kind: Kind, under: string): Cypress.Chainable<Entry[]> =>
-    cy.apollo({query: ORPHANS, variables: {kind}, fetchPolicy: 'network-only'})
-        .then(result => (result.data.userCleanup.orphans.entries as Entry[]).filter(({path}) => path.startsWith(`${under}/`)));
+export const getOrphans = (kind: Kind, under: string, offset = 0): Cypress.Chainable<Entry[]> =>
+    cy.apollo({query: ORPHANS, variables: {kind, offset}, fetchPolicy: 'network-only'}).then(result => {
+        const {entries, nextOffset} = result.data.userCleanup.orphans as {entries: Entry[]; nextOffset: number | null};
+        const found = entries.filter(({path}) => path.startsWith(`${under}/`));
+        return nextOffset === null ? cy.wrap(found, {log: false}) : getOrphans(kind, under, nextOffset).then(others => [...found, ...others]);
+    });
 
 export const deleteOrphans = (ids: string[]): Cypress.Chainable<DeletionResult[]> =>
     cy.apollo({mutation: DELETE, variables: {ids}}).then(result => result.data.userCleanup.deleteOrphans);

@@ -23,9 +23,20 @@ does not give access to the new page, which needs the `admin` permission of the 
 
 A user looks missing when Jahia cannot find it, so the external providers (LDAP and others) matter:
 
-- **A provider that is started but unavailable**: the page lists and deletes nothing until it is available again.
-- **A provider that is stopped**: Jahia does not know it any more, so the module cannot detect it. Its users and groups
-  look missing. **Check that every external provider of your server is in the list at the top of the page.**
+- **A provider that is unavailable**: the page lists and deletes nothing until every provider is available. A provider
+  hides its errors, so the module accepts it only when it is mounted, says that it is available, and gives at least one
+  user or group. A provider that Jahia unmounted after some errors stays in the list, as unavailable.
+- **A provider whose module is stopped**: Jahia does not know it any more, so the module cannot detect it. Its users and
+  groups look missing. **Check that every external provider of your server is in the list at the top of the page.**
+
+The status of a provider is one of these:
+
+| Status | Meaning |
+| --- | --- |
+| `AVAILABLE` | It answers, and gives at least one user or group |
+| `NOT_MOUNTED` | It is registered, but Jahia did not mount it or unmounted it |
+| `NOT_AVAILABLE` | It does not answer |
+| `NO_ENTRY` | It gives no user, or no group, at all. This also blocks the tool for a directory that has a group configuration but no group: remove that configuration |
 
 You cannot undo a deletion.
 
@@ -35,10 +46,15 @@ Only the `default` workspace is checked.
 
 | Entry | Listed when | Never listed |
 | --- | --- | --- |
-| Permission (`jnt:ace`, and its subtype `jnt:externalAce`) | Its user or its group exists neither on the server nor on the site of the node | The entries of `guest`, of the root user and of the groups that Jahia protects, such as `users` or `privileged` |
+| Permission (`jnt:ace`, and its subtype `jnt:externalAce`) | Its user or its group exists neither on the server nor on the site of the node. Outside the sites, the site is `systemsite`; for the root node and `/sites`, it is any site | The entries of `guest`, of the root user and of the groups of Jahia, such as `users`, `privileged` or `site-administrators` |
 | Group member (`jnt:member`) | The user or the group that it refers to does not exist, or it refers to nothing | A member that is an existing user or an existing group |
 
-An entry that cannot be checked, because the repository gives an error, is not listed. The server log gives the reason.
+An entry is listed or deleted only when its user or group is missing in two lookups, with a check of the external
+providers before and after. An entry that cannot be checked, because the repository gives an error, is not listed. The
+server log gives the reason.
+
+One request checks 5000 entries at most. When the repository has more, the page says how many entries are checked, and
+**Next** goes on from there: an empty page is not the end of the list.
 
 ## GraphQL API
 
@@ -47,10 +63,10 @@ The page uses this API, and a script can use it too. Every field needs the `admi
 ```graphql
 query {
   userCleanup {
-    providers { type key mountPoint isAvailable }
+    providers { type key mountPoint isAvailable state }
     orphans(kind: ACE, offset: 0, limit: 25) {
       entries { id name path nodeType reference }
-      hasMore
+      nextOffset
     }
   }
 }
@@ -62,7 +78,8 @@ mutation {
 }
 ```
 
-`kind` is `ACE` or `MEMBER`. A page has 100 entries at most, and a deletion too.
+`kind` is `ACE` or `MEMBER`. A page has 100 entries at most, and a deletion too. `offset` is a position among all the
+entries of this kind: give the `nextOffset` of the page before. It is null when every entry is checked.
 
 The server checks each entry again before it deletes it, whatever the list showed. Each entry has its own `status`:
 
@@ -72,7 +89,7 @@ The server checks each entry again before it deletes it, whatever the list showe
 | `NOT_FOUND` | No node has this identifier, or it is already deleted. The deletion of a permission can also delete the `jnt:externalAce` nodes that Jahia made from it |
 | `WRONG_TYPE` | The node is neither a permission nor a group member |
 | `NOT_ORPHAN` | The user or the group exists, or it cannot be checked |
-| `PROVIDER_UNAVAILABLE` | An external provider is unavailable |
+| `PROVIDER_UNAVAILABLE` | An external provider is unavailable. Nothing of the request is deleted |
 | `FAILED` | The repository gave an error. The server log gives the reason |
 
 A refused call has a stable `code` in the `extensions` of the error: `PROVIDER_UNAVAILABLE`, `INVALID_PAGE`,

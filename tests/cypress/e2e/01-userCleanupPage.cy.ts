@@ -87,25 +87,65 @@ describe('User Cleanup - administration page', () => {
         getOrphans('ACE', FOLDER_PATH).should('have.length', 3);
     });
 
-    it('lists nothing while an external provider is unavailable', () => {
+    describe('with an external provider', () => {
         type Operation = {operationName?: string};
         const asList = <T>(body: T | T[]): T[] => (Array.isArray(body) ? body : [body]);
-        // The page can send several operations in one request, so the others keep their real answer
-        cy.intercept('POST', '**/modules/graphql', req => {
-            const index = asList<Operation>(req.body).findIndex(operation => operation?.operationName === 'UserCleanupProviders');
-            if (index >= 0) {
-                req.continue(res => {
-                    asList<{data: unknown}>(res.body)[index].data = {userCleanup: {
-                        providers: [{type: 'USER', key: 'ldap', mountPoint: '/users/providers/ldap', isAvailable: false, __typename: 'UserCleanupProvider'}],
-                        __typename: 'UserCleanupQuery'
-                    }};
-                });
-            }
-        });
-        visitPage();
+        let state: string;
 
-        cy.get('[data-testid="uct-blocked"]').should('contain', 'An external provider is unavailable.');
-        cy.contains('tr', '/users/providers/ldap').should('contain', 'Unavailable');
-        cy.get('[data-testid^="uct-list-"]').should('not.exist');
+        // The harness has no directory, so the answer about the providers is replaced. The rest comes from the server.
+        beforeEach(() => {
+            state = 'AVAILABLE';
+            // The page can send several operations in one request, so the others keep their real answer
+            cy.intercept('POST', '**/modules/graphql', req => {
+                const index = asList<Operation>(req.body).findIndex(operation => operation?.operationName === 'UserCleanupProviders');
+                if (index >= 0) {
+                    req.continue(res => {
+                        asList<{data: unknown}>(res.body)[index].data = {userCleanup: {
+                            providers: [{
+                                type: 'USER',
+                                key: 'ldap.users',
+                                mountPoint: '/users/providers/ldap',
+                                isAvailable: state === 'AVAILABLE',
+                                state,
+                                __typename: 'UserCleanupProvider'
+                            }],
+                            __typename: 'UserCleanupQuery'
+                        }};
+                    });
+                }
+            });
+        });
+
+        const expectBlocked = () => {
+            cy.get('[data-testid="uct-blocked"]').should('contain', 'An external provider is unavailable.');
+            cy.contains('tr', '/users/providers/ldap').should('contain', 'registered, but not mounted');
+            cy.get('[data-testid="uct-no-provider"]').should('not.exist');
+            ['ACE', 'MEMBER'].forEach(kind => {
+                list(kind).should('contain', 'The entries are not listed');
+                list(kind).find('table').should('not.exist');
+            });
+        };
+
+        it('lists nothing while it is not mounted', () => {
+            cy.then(() => {
+                state = 'NOT_MOUNTED';
+            });
+            visitPage();
+
+            expectBlocked();
+        });
+
+        it('opens no confirmation when it stops while the page is open', () => {
+            visitPage();
+            select('ACE', `u:${missingUser(1)}`);
+            cy.then(() => {
+                state = 'NOT_MOUNTED';
+            });
+            cy.get('[data-testid="uct-delete-ACE"]').click();
+
+            expectBlocked();
+            cy.get('[role="dialog"]').should('not.exist');
+            getOrphans('ACE', FOLDER_PATH).should('have.length', 3);
+        });
     });
 });
