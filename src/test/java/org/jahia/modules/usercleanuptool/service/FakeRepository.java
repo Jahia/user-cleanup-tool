@@ -1,4 +1,4 @@
-package org.jahia.modules.usercleanuptool;
+package org.jahia.modules.usercleanuptool.service;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
