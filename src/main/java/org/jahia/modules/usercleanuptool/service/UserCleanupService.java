@@ -12,12 +12,13 @@ import javax.jcr.RepositoryException;
 import javax.jcr.query.Query;
 
 import org.jahia.modules.usercleanuptool.service.DeletionResult.Status;
+import org.jahia.osgi.BundleUtils;
 import org.jahia.services.cache.CacheHelper;
 import org.jahia.services.content.JCRNodeWrapper;
+import org.jahia.services.content.JCRSessionFactory;
 import org.jahia.services.content.JCRSessionWrapper;
 import org.jahia.services.content.JCRTemplate;
 import org.jahia.services.query.ScrollableQuery;
-import org.jahia.services.sites.JahiaSitesService;
 import org.jahia.services.usermanager.JahiaGroupManagerService;
 import org.jahia.services.usermanager.JahiaUserManagerService;
 import org.slf4j.Logger;
@@ -57,7 +58,8 @@ public class UserCleanupService {
         final JahiaUserManagerService users = JahiaUserManagerService.getInstance();
         final JahiaGroupManagerService groups = JahiaGroupManagerService.getInstance();
         return new UserCleanupService(template, new OrphanDetector(users, groups),
-                new ExternalProviderRegistry(template, users, groups, JahiaSitesService.getInstance()),
+                new ExternalProviderRegistry(template, () -> JCRSessionFactory.getInstance().getProviderList(),
+                        new RegisteredProviders(() -> BundleUtils.getOsgiService(RegisteredProviders.SERVICE, null))),
                 UserCleanupService::flushUserAndGroupCaches);
     }
 
@@ -71,9 +73,7 @@ public class UserCleanupService {
      * @throws ProviderUnavailableException if an external provider is not available: its users would look missing
      */
     public OrphanPage getOrphans(EntryKind kind, int offset, int limit) throws RepositoryException, ProviderUnavailableException {
-        if (!providers.areAllAvailable()) {
-            throw new ProviderUnavailableException();
-        }
+        providers.checkAll();
         cacheFlush.run();
         final List<OrphanEntry> found = template.doExecuteWithSystemSession(session -> findOrphans(session, kind, offset, limit + 1));
         final boolean hasMore = found.size() > limit;
@@ -135,7 +135,9 @@ public class UserCleanupService {
             return refuse(id, path, Status.NOT_ORPHAN, actor);
         }
         // After the lookup, because a provider that stops answering makes its users look missing
-        if (!providers.areAllAvailable()) {
+        try {
+            providers.checkAll();
+        } catch (ProviderUnavailableException e) {
             return refuse(id, path, Status.PROVIDER_UNAVAILABLE, actor);
         }
 

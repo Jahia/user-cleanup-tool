@@ -15,16 +15,30 @@ public final class ExternalProvider {
     @GraphQLDescription("What an external provider gives")
     public enum Type { USER, GROUP }
 
+    /** Whether the provider answers, or why its users and groups cannot be told from missing ones. */
+    @GraphQLName("UserCleanupProviderState")
+    @GraphQLDescription("Whether an external provider answers, or why its users and groups cannot be told from missing ones")
+    public enum State {
+        /** It answers, and gives at least one user or group. */
+        AVAILABLE,
+        /** It is registered but not mounted, for example after its directory stopped answering. */
+        NOT_MOUNTED,
+        /** It is mounted but does not answer. */
+        NOT_AVAILABLE,
+        /** It gives no user or no group at all, as it does when an error is hidden. */
+        NO_ENTRY
+    }
+
     private final Type type;
     private final String key;
     private final String mountPoint;
-    private final boolean available;
+    private final State state;
 
-    public ExternalProvider(Type type, String key, String mountPoint, boolean available) {
+    public ExternalProvider(Type type, String key, String mountPoint, State state) {
         this.type = type;
         this.key = key;
         this.mountPoint = mountPoint;
-        this.available = available;
+        this.state = state;
     }
 
     @GraphQLField
@@ -53,8 +67,16 @@ public final class ExternalProvider {
     @GraphQLField
     @GraphQLNonNull
     @GraphQLName("isAvailable")
-    @GraphQLDescription("Whether the provider answers")
+    @GraphQLDescription("Whether the provider answers, and gives at least one user or group")
     public boolean isAvailable() {
-        return available;
+        return state == State.AVAILABLE;
+    }
+
+    @GraphQLField
+    @GraphQLNonNull
+    @GraphQLName("state")
+    @GraphQLDescription("The state of the provider, checked now")
+    public State getState() {
+        return state;
     }
 }

@@ -43,7 +43,6 @@ public class UserCleanupServiceTest {
         when(users.userExists("bob")).thenReturn(true);
         groups = mock(JahiaGroupManagerService.class);
         providers = mock(ExternalProviderRegistry.class);
-        when(providers.areAllAvailable()).thenReturn(true);
         cacheFlush = mock(Runnable.class);
         service = new UserCleanupService(repository.template, new OrphanDetector(users, groups), providers, cacheFlush);
     }
@@ -105,7 +104,7 @@ public class UserCleanupServiceTest {
     @Test
     public void listsNothingWhileAProviderIsNotAvailable() throws Exception {
         repository.ace("ldap-user", "u:ldap-user");
-        when(providers.areAllAvailable()).thenReturn(false);
+        when(providers.checkAll()).thenThrow(new ProviderUnavailableException());
 
         assertThrows(ProviderUnavailableException.class, () -> service.getOrphans(EntryKind.ACE, 0, 25));
     }
@@ -173,7 +172,7 @@ public class UserCleanupServiceTest {
     @Test
     public void refusesWhileAProviderIsNotAvailable() throws Exception {
         repository.ace("ldap-user", "u:ldap-user");
-        when(providers.areAllAvailable()).thenReturn(false);
+        when(providers.checkAll()).thenThrow(new ProviderUnavailableException());
 
         assertEquals(Collections.singletonList("ldap-user PROVIDER_UNAVAILABLE"), delete("ldap-user"));
         assertTrue(repository.contains("ldap-user"));

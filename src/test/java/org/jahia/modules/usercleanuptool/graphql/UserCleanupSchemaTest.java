@@ -40,7 +40,7 @@ public class UserCleanupSchemaTest {
         assertEquals("entries(): [UserCleanupEntry]!\nhasMore(): Boolean!", fields(schema.getObjectType("UserCleanupPage")));
         assertEquals("id(): String!\nname(): String!\nnodeType(): String!\npath(): String!\nreference(): String",
                 fields(schema.getObjectType("UserCleanupEntry")));
-        assertEquals("isAvailable(): Boolean!\nkey(): String!\nmountPoint(): String\ntype(): UserCleanupProviderType!",
+        assertEquals("isAvailable(): Boolean!\nkey(): String!\nmountPoint(): String\nstate(): UserCleanupProviderState!\ntype(): UserCleanupProviderType!",
                 fields(schema.getObjectType("UserCleanupProvider")));
     }
 }
