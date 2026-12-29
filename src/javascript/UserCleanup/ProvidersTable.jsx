@@ -7,26 +7,28 @@ import styles from './UserCleanup.module.scss';
 export const ProvidersTable = ({providers, labelledBy}) => {
     const {t} = useTranslation('user-cleanup-tool');
     return (
-        <Table aria-labelledby={labelledBy}>
-            <TableHead>
-                <TableRow>
-                    <TableHeadCell scope="col">{t('providers.key')}</TableHeadCell>
-                    <TableHeadCell scope="col">{t('providers.type')}</TableHeadCell>
-                    <TableHeadCell scope="col">{t('providers.mountPoint')}</TableHeadCell>
-                    <TableHeadCell scope="col">{t('providers.status')}</TableHeadCell>
-                </TableRow>
-            </TableHead>
-            <TableBody>
-                {providers.map(({type, key, mountPoint, state}) => (
-                    <TableRow key={`${type}-${key}-${mountPoint}`} className={styles.uct_row}>
-                        <TableBodyCell><span className={styles.uct_breakable}>{key}</span></TableBodyCell>
-                        <TableBodyCell>{t(`providers.types.${type}`)}</TableBodyCell>
-                        <TableBodyCell><span className={styles.uct_breakable}>{mountPoint ?? t('providers.noMountPoint')}</span></TableBodyCell>
-                        <TableBodyCell><span className={styles.uct_breakable}>{t(stateKey(state))}</span></TableBodyCell>
+        <div className={styles.uct_tableScroll} role="group" aria-labelledby={labelledBy} tabIndex={0}>
+            <Table aria-labelledby={labelledBy} className={styles.uct_table}>
+                <TableHead>
+                    <TableRow>
+                        <TableHeadCell scope="col">{t('providers.key')}</TableHeadCell>
+                        <TableHeadCell scope="col">{t('providers.type')}</TableHeadCell>
+                        <TableHeadCell scope="col">{t('providers.mountPoint')}</TableHeadCell>
+                        <TableHeadCell scope="col">{t('providers.status')}</TableHeadCell>
                     </TableRow>
-                ))}
-            </TableBody>
-        </Table>
+                </TableHead>
+                <TableBody>
+                    {providers.map(({type, key, mountPoint, state}) => (
+                        <TableRow key={`${type}-${key}-${mountPoint}`} className={styles.uct_row}>
+                            <TableBodyCell><span className={styles.uct_breakable}>{key}</span></TableBodyCell>
+                            <TableBodyCell>{t(`providers.types.${type}`)}</TableBodyCell>
+                            <TableBodyCell><span className={styles.uct_breakable}>{mountPoint ?? t('providers.noMountPoint')}</span></TableBodyCell>
+                            <TableBodyCell><span className={styles.uct_breakable}>{t(stateKey(state))}</span></TableBodyCell>
+                        </TableRow>
+                    ))}
+                </TableBody>
+            </Table>
+        </div>
     );
 };
 

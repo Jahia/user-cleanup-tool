@@ -36,6 +36,16 @@ describe('UserCleanupAdmin', () => {
         expect(await axe(container)).toHaveNoViolations();
     });
 
+    // On a narrow screen a table scrolls, so the keyboard must reach it
+    it('lets the keyboard scroll each table', () => {
+        withProviders(ldap('AVAILABLE'));
+
+        render(<UserCleanupAdmin/>);
+
+        screen.getAllByRole('table').forEach(table => expect(table.parentElement).toHaveAttribute('tabindex', '0'));
+        expect(screen.getAllByRole('table')).toHaveLength(3);
+    });
+
     it('says that there is no external provider, and still lists', () => {
         withProviders();
 

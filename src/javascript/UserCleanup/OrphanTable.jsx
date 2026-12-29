@@ -18,50 +18,52 @@ export const OrphanTable = ({kind, entries, selected, labelledBy, isDisabled, on
     };
 
     return (
-        <Table aria-labelledby={labelledBy}>
-            <TableHead>
-                <TableRow>
-                    <TableHeadCell scope="col" width={SELECT_WIDTH}>
-                        <label className={styles.uct_checkboxLabel}>
-                            <input
-                                ref={setPartlySelected}
-                                type="checkbox"
-                                className={styles.uct_checkbox}
-                                data-testid={`uct-select-all-${kind}`}
-                                aria-label={t('orphans.selectAll')}
-                                checked={isAllSelected}
-                                disabled={isDisabled}
-                                onChange={() => onSelect(isAllSelected ? [] : entries.map(({id}) => id))}
-                            />
-                        </label>
-                    </TableHeadCell>
-                    <TableHeadCell scope="col">{t(`orphans.${kind}.name`)}</TableHeadCell>
-                    <TableHeadCell scope="col">{t('orphans.path')}</TableHeadCell>
-                    <TableHeadCell scope="col" width="160px">{t('orphans.nodeType')}</TableHeadCell>
-                </TableRow>
-            </TableHead>
-            <TableBody>
-                {entries.map(({id, name, path, nodeType, reference}) => (
-                    <TableRow key={id} className={styles.uct_row}>
-                        <TableBodyCell width={SELECT_WIDTH}>
+        <div className={styles.uct_tableScroll} role="group" aria-labelledby={labelledBy} tabIndex={0}>
+            <Table aria-labelledby={labelledBy} className={styles.uct_table}>
+                <TableHead>
+                    <TableRow>
+                        <TableHeadCell scope="col" width={SELECT_WIDTH}>
                             <label className={styles.uct_checkboxLabel}>
                                 <input
+                                    ref={setPartlySelected}
                                     type="checkbox"
                                     className={styles.uct_checkbox}
-                                    aria-label={t('orphans.select', {path})}
-                                    checked={selected.includes(id)}
+                                    data-testid={`uct-select-all-${kind}`}
+                                    aria-label={t('orphans.selectAll')}
+                                    checked={isAllSelected}
                                     disabled={isDisabled}
-                                    onChange={() => toggle(id)}
+                                    onChange={() => onSelect(isAllSelected ? [] : entries.map(({id}) => id))}
                                 />
                             </label>
-                        </TableBodyCell>
-                        <TableBodyCell><span className={styles.uct_breakable}>{kind === 'ACE' ? reference : name}</span></TableBodyCell>
-                        <TableBodyCell><span className={styles.uct_breakable}>{path}</span></TableBodyCell>
-                        <TableBodyCell width="160px">{nodeType}</TableBodyCell>
+                        </TableHeadCell>
+                        <TableHeadCell scope="col">{t(`orphans.${kind}.name`)}</TableHeadCell>
+                        <TableHeadCell scope="col">{t('orphans.path')}</TableHeadCell>
+                        <TableHeadCell scope="col" width="160px">{t('orphans.nodeType')}</TableHeadCell>
                     </TableRow>
-                ))}
-            </TableBody>
-        </Table>
+                </TableHead>
+                <TableBody>
+                    {entries.map(({id, name, path, nodeType, reference}) => (
+                        <TableRow key={id} className={styles.uct_row}>
+                            <TableBodyCell width={SELECT_WIDTH}>
+                                <label className={styles.uct_checkboxLabel}>
+                                    <input
+                                        type="checkbox"
+                                        className={styles.uct_checkbox}
+                                        aria-label={t('orphans.select', {path})}
+                                        checked={selected.includes(id)}
+                                        disabled={isDisabled}
+                                        onChange={() => toggle(id)}
+                                    />
+                                </label>
+                            </TableBodyCell>
+                            <TableBodyCell><span className={styles.uct_breakable}>{kind === 'ACE' ? reference : name}</span></TableBodyCell>
+                            <TableBodyCell><span className={styles.uct_breakable}>{path}</span></TableBodyCell>
+                            <TableBodyCell width="160px">{nodeType}</TableBodyCell>
+                        </TableRow>
+                    ))}
+                </TableBody>
+            </Table>
+        </div>
     );
 };
 

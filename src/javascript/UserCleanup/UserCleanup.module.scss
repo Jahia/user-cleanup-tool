@@ -94,8 +94,25 @@
 
 /* Moonstone cuts the text of a cell. The whole path must be visible before a deletion, so the row grows with it. */
 .uct_breakable {
+    display: block;
+    padding: var(--moon-spacing-nano) 0;
     white-space: normal;
     overflow-wrap: anywhere;
+}
+
+/* On a narrow screen, the table scrolls instead of the columns becoming too narrow to read. */
+.uct_tableScroll {
+    width: 100%;
+    overflow-x: auto;
+
+    &:focus-visible {
+        outline: 2px solid #0077cc;
+        outline-offset: 2px;
+    }
+}
+
+.uct_card .uct_table {
+    min-width: 700px;
 }
 
 .uct_card .uct_row {
