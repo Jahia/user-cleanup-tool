@@ -58,6 +58,8 @@ public class RegisteredProvidersTest {
 
     @Test
     public void failsWhenTheServiceCannotBeRead() {
-        assertThrows(IllegalStateException.class, () -> new RegisteredProviders(Object::new).get());
+        final RegisteredProviders unreadable = new RegisteredProviders(Object::new);
+
+        assertThrows(IllegalStateException.class, unreadable::get);
     }
 }

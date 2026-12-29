@@ -90,9 +90,10 @@ public class StoppedProviderModulesTest {
     @Test
     public void failsWhenTheKnownProvidersCannotBeRead() {
         bundle("sso", Bundle.RESOLVED, "Import-Package", API);
-
-        assertThrows(IllegalStateException.class, () -> new StoppedProviderModules(() -> bundles.toArray(new Bundle[0]), () -> {
+        final StoppedProviderModules modules = new StoppedProviderModules(() -> bundles.toArray(new Bundle[0]), () -> {
             throw new IllegalStateException("unreadable");
-        }).find(Collections.emptySet()));
+        });
+
+        assertThrows(IllegalStateException.class, () -> modules.find(Collections.emptySet()));
     }
 }

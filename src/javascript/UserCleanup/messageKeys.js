@@ -1,4 +1,4 @@
-/** The codes that the server puts in the extensions of its errors (UserCleanupGqlException.Code). */
+/** The codes that the server puts in the extensions of its errors (UserCleanupError). */
 const ERROR_CODES = ['PROVIDER_UNAVAILABLE', 'INVALID_PAGE', 'INVALID_SELECTION', 'READ_FAILED'];
 
 /** The reasons why the server did not delete an entry (DeletionResult.Status). */

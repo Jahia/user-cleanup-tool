@@ -41,6 +41,8 @@ public class RecordedProviderKeysTest {
     public void failsWhenTheTableCannotBeRead() throws Exception {
         when(dataSource.getConnection()).thenThrow(new SQLException("unreadable"));
 
-        assertThrows(IllegalStateException.class, () -> new RecordedProviderKeys(() -> dataSource).get());
+        final RecordedProviderKeys keys = new RecordedProviderKeys(() -> dataSource);
+
+        assertThrows(IllegalStateException.class, keys::get);
     }
 }

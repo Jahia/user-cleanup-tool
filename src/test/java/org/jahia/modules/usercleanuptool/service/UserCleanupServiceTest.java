@@ -28,7 +28,6 @@ import java.util.stream.IntStream;
 import javax.jcr.ItemNotFoundException;
 import javax.jcr.RepositoryException;
 
-import org.jahia.modules.usercleanuptool.service.DeletionResult.Status;
 import org.jahia.services.content.JCRNodeWrapper;
 import org.jahia.services.sites.JahiaSitesService;
 import org.jahia.services.usermanager.JahiaGroupManagerService;

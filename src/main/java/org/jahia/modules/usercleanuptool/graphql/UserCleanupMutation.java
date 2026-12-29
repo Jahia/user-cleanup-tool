@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.function.Supplier;
 
 import org.jahia.modules.graphql.provider.dxm.security.GraphQLRequiresPermission;
-import org.jahia.modules.usercleanuptool.graphql.UserCleanupGqlException.Code;
 import org.jahia.modules.usercleanuptool.service.DeletionResult;
 import org.jahia.modules.usercleanuptool.service.UserCleanupService;
 import org.jahia.services.usermanager.JahiaUser;
@@ -36,7 +35,7 @@ public class UserCleanupMutation {
     public List<DeletionResult> deleteOrphans(
             @GraphQLName("ids") @GraphQLNonNull @GraphQLDescription("Identifiers of the entries to delete, 100 at most") List<@GraphQLNonNull String> ids) {
         if (ids == null || ids.isEmpty() || ids.size() > MAX_ENTRIES || !ids.stream().allMatch(UserCleanupMutation::isIdentifier)) {
-            throw new UserCleanupGqlException(Code.INVALID_SELECTION);
+            throw UserCleanupError.INVALID_SELECTION.toException();
         }
         final JahiaUser user = currentUser.get();
         return service.delete(ids, user != null ? user.getUserKey() : "unknown");

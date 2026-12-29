@@ -28,9 +28,9 @@ class OrphanDetector {
     private static final Logger logger = LoggerFactory.getLogger(OrphanDetector.class);
     private static final String USER_PREFIX = "u:";
     private static final String GROUP_PREFIX = "g:";
-    private static final String SITES = JahiaSitesService.SITES_JCR_PATH + "/";
+    private static final String SITES_FOLDER = JahiaSitesService.SITES_JCR_PATH + "/";
     private static final String ROOT_ACL = "/j:acl/";
-    private static final String SITES_ACL = SITES + "j:acl/";
+    private static final String SITES_ACL = SITES_FOLDER + "j:acl/";
     private static final Set<String> NEVER_MISSING_GROUPS = neverMissingGroups();
 
     private final JahiaUserManagerService users;
@@ -98,7 +98,7 @@ class OrphanDetector {
             return false;
         }
         for (String siteKey : siteKeys) {
-            if (internalNodes.pathExists(SITES + siteKey + path)) {
+            if (internalNodes.pathExists(SITES_FOLDER + siteKey + path)) {
                 return false;
             }
         }
@@ -110,14 +110,14 @@ class OrphanDetector {
      * (AccessManagerUtils): the site of the content that is read, or systemsite outside the sites. Every site inherits
      * the entries of the root and of /sites, so these can name the users of any site.
      */
-    private Set<String> siteKeys(String path) throws RepositoryException {
+    private Set<String> siteKeys(String path) {
         if (path.startsWith(ROOT_ACL) || path.startsWith(SITES_ACL)) {
             final Set<String> all = new LinkedHashSet<>(sites.getSitesNames());
             all.add(JahiaSitesService.SYSTEM_SITE_KEY);
             return all;
         }
-        return Collections.singleton(path.startsWith(SITES)
-                ? path.substring(SITES.length()).split("/", 2)[0]
+        return Collections.singleton(path.startsWith(SITES_FOLDER)
+                ? path.substring(SITES_FOLDER.length()).split("/", 2)[0]
                 : JahiaSitesService.SYSTEM_SITE_KEY);
     }
 
