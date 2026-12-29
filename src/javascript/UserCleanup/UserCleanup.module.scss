@@ -31,10 +31,12 @@
 }
 
 .uct_message {
+    display: block;
     width: 100%;
 }
 
 .uct_alert {
+    display: block;
     box-sizing: border-box;
     width: 100%;
     margin-bottom: var(--moon-spacing-medium);

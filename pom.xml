@@ -64,6 +64,26 @@
         <!-- The administration page is a Vite remote, which needs app-shell 4.1 -->
         <jahia-depends>default,graphql-dxm-provider,app-shell=4.1</jahia-depends>
         <sonar.coverage.jacoco.xmlReportPaths>${project.build.directory}/site/jacoco/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
+        <!-- SonarQube checks the interface as well as the Java code -->
+        <sonar.sources>pom.xml,src/main/java,src/javascript,.github/workflows</sonar.sources>
+        <sonar.tests>src/test/java,src/javascript</sonar.tests>
+        <sonar.exclusions>**/__tests__/**,**/__mocks__/**</sonar.exclusions>
+        <sonar.test.inclusions>src/test/java/**,**/__tests__/**,**/__mocks__/**</sonar.test.inclusions>
+        <sonar.javascript.lcov.reportPaths>coverage/lcov.info</sonar.javascript.lcov.reportPaths>
+        <!-- Two SonarQube rules left out, in the two files with a table that scrolls sideways, and nowhere else.
+             S6845 asks for no tabIndex on an element that is not a control. Without it, a keyboard cannot
+             scroll the table in Safari (WCAG 2.1.1).
+             S6819 asks for <fieldset> and the like in place of role="group", but these are for form controls.
+             The role gives the scrolling area its name. -->
+        <sonar.issue.ignore.multicriteria>role1,role2,tab1,tab2</sonar.issue.ignore.multicriteria>
+        <sonar.issue.ignore.multicriteria.role1.ruleKey>javascript:S6819</sonar.issue.ignore.multicriteria.role1.ruleKey>
+        <sonar.issue.ignore.multicriteria.role1.resourceKey>**/UserCleanup/OrphanTable.jsx</sonar.issue.ignore.multicriteria.role1.resourceKey>
+        <sonar.issue.ignore.multicriteria.role2.ruleKey>javascript:S6819</sonar.issue.ignore.multicriteria.role2.ruleKey>
+        <sonar.issue.ignore.multicriteria.role2.resourceKey>**/UserCleanup/ProvidersTable.jsx</sonar.issue.ignore.multicriteria.role2.resourceKey>
+        <sonar.issue.ignore.multicriteria.tab1.ruleKey>javascript:S6845</sonar.issue.ignore.multicriteria.tab1.ruleKey>
+        <sonar.issue.ignore.multicriteria.tab1.resourceKey>**/UserCleanup/OrphanTable.jsx</sonar.issue.ignore.multicriteria.tab1.resourceKey>
+        <sonar.issue.ignore.multicriteria.tab2.ruleKey>javascript:S6845</sonar.issue.ignore.multicriteria.tab2.ruleKey>
+        <sonar.issue.ignore.multicriteria.tab2.resourceKey>**/UserCleanup/ProvidersTable.jsx</sonar.issue.ignore.multicriteria.tab2.resourceKey>
     </properties>
 
     <scm>
