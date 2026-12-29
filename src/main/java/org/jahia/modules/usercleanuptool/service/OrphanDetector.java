@@ -8,7 +8,6 @@ import java.util.Set;
 import javax.jcr.ItemNotFoundException;
 import javax.jcr.RepositoryException;
 
-import org.apache.commons.lang3.StringUtils;
 import org.jahia.services.content.JCRNodeWrapper;
 import org.jahia.services.sites.JahiaSitesService;
 import org.jahia.services.usermanager.JahiaGroupManagerService;
@@ -118,7 +117,7 @@ class OrphanDetector {
             return all;
         }
         return Collections.singleton(path.startsWith(SITES)
-                ? StringUtils.substringBefore(path.substring(SITES.length()), "/")
+                ? path.substring(SITES.length()).split("/", 2)[0]
                 : JahiaSitesService.SYSTEM_SITE_KEY);
     }
 
