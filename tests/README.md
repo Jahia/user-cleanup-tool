@@ -42,7 +42,8 @@ that exists and for users that never existed, and deletes them at the end.
 
 - `01-userCleanupPage.cy.ts` - the page lists the entries of the missing users only, asks for a confirmation, deletes one
   or several entries, and leaves those of the existing user. It lists nothing, and opens no confirmation, while an
-  external provider is unavailable (the answer about the providers is stubbed).
+  external provider is unavailable (the answer about the providers is stubbed), or while an LDAP configuration has no
+  running provider (a real configuration, without the LDAP module).
 - `02-userCleanupApi-security.cy.ts` - the page and the GraphQL API refuse a user who manages users without being a server
   administrator, and a guest. The server refuses to delete the permission of an existing user or a node of another type,
   and refuses an identifier with a line break.

@@ -1,4 +1,4 @@
-import {getNodes, getOrphans} from '../support/api';
+import {deleteOrphans, DeletionResult, getNodes, getOrphans} from '../support/api';
 import {createEntries, deleteEntries, FOLDER_PATH, GROUP_PATH, missingUser, VALID_USER} from '../support/entries';
 
 // The module is deliberately not enabled on any site: a server administration page must not need it.
@@ -85,6 +85,33 @@ describe('User Cleanup - administration page', () => {
             .its('data.jcr.nodeByPath.descendants.nodes')
             .should('have.length', 1);
         getOrphans('ACE', FOLDER_PATH).should('have.length', 3);
+    });
+
+    describe('with an LDAP configuration that has no running provider', () => {
+        const expectAllRefused = (results: DeletionResult[]) => {
+            expect(results).to.have.length(3);
+            results.forEach(({status}) => expect(status).to.equal('PROVIDER_UNAVAILABLE'));
+        };
+
+        afterEach(() => cy.executeGroovy('groovy/deleteLdapConfiguration.groovy'));
+
+        it('lists and deletes nothing, and names the configuration', () => {
+            getOrphans('ACE', FOLDER_PATH).then(entries => {
+                cy.executeGroovy('groovy/createLdapConfiguration.groovy');
+                visitPage();
+
+                cy.get('[data-testid="uct-blocked"]').should('contain', 'An external provider is unavailable.');
+                cy.contains('tr', 'org.jahia.services.usermanager.ldap').should('contain', 'Start the LDAP module');
+                ['ACE', 'MEMBER'].forEach(kind => list(kind).find('table').should('not.exist'));
+
+                deleteOrphans(entries.map(({id}) => id)).then(expectAllRefused);
+
+                cy.executeGroovy('groovy/deleteLdapConfiguration.groovy');
+                cy.get('[data-testid="uct-check-again"]').click();
+                row('ACE', `u:${missingUser(1)}`).should('exist');
+                getOrphans('ACE', FOLDER_PATH).should('have.length', entries.length);
+            });
+        });
     });
 
     describe('with an external provider', () => {
