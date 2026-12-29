@@ -5,66 +5,99 @@ import {useTranslation} from 'react-i18next';
 import {Button, Loader, Paper, Typography} from '@jahia/moonstone';
 import {DELETE_ORPHANS, GET_ORPHANS} from './UserCleanup.gql';
 import {ConfirmDialog} from './ConfirmDialog';
+import {OrphanMessages} from './OrphanMessages';
+import {OrphanPages} from './OrphanPages';
 import {OrphanTable} from './OrphanTable';
-import {errorKey, refusalKey} from './messageKeys';
 import styles from './UserCleanup.module.scss';
 
-export const PAGE_SIZE = 25;
+const PAGE_SIZE = 25;
 
-/** One kind of orphan entries: its list by pages, the selection, the confirmation and the result of a deletion. */
-export const OrphanList = ({kind}) => {
+/**
+ * One kind of orphan entries: its list by pages, the selection, the confirmation and the result of a deletion.
+ *
+ * It stays on the page while a provider is unavailable (isBlocked), without its entries, to keep the last result.
+ * checkProviders reads the state of the external providers again, and resolves to whether all of them are available.
+ */
+export const OrphanList = ({kind, isBlocked, checkProviders}) => {
     const {t} = useTranslation('user-cleanup-tool');
-    const [page, setPage] = useState(0);
+    // The position of each page up to the current one. The server gives the next one, as it depends on what it checked.
+    const [offsets, setOffsets] = useState([0]);
     const [selected, setSelected] = useState([]);
+    const [isChecking, setChecking] = useState(false);
     const [isConfirming, setConfirming] = useState(false);
-    const [results, setResults] = useState(null);
+    const [results, setResults] = useState([]);
     const [failure, setFailure] = useState(null);
     const section = useRef(null);
 
     const {data, loading, error, refetch} = useQuery(GET_ORPHANS, {
-        variables: {kind, offset: page * PAGE_SIZE, limit: PAGE_SIZE},
+        variables: {kind, offset: offsets[offsets.length - 1], limit: PAGE_SIZE},
+        skip: isBlocked,
         fetchPolicy: 'network-only',
         notifyOnNetworkStatusChange: true
     });
     const [deleteOrphans, {loading: isDeleting}] = useMutation(DELETE_ORPHANS);
 
-    const orphans = loading || error ? null : data?.userCleanup?.orphans;
-    const isPastTheEnd = orphans?.entries.length === 0 && page > 0;
+    const orphans = loading || error || isBlocked ? null : data?.userCleanup?.orphans;
+    const nextOffset = orphans?.nextOffset;
+    const isBusy = isChecking || isDeleting;
+    const isWholeListEmpty = orphans?.entries.length === 0 && offsets.length === 1 && nextOffset === null;
 
-    // The deletion of every entry of the last page leaves that page empty
     useEffect(() => {
-        if (isPastTheEnd) {
-            setPage(current => current - 1);
+        if (isBlocked) {
+            setConfirming(false);
+            setSelected([]);
         }
-    }, [isPastTheEnd]);
+    }, [isBlocked]);
 
-    const goTo = nextPage => {
+    // The server refuses the list when a provider fails: the list of the providers then shows which one
+    useEffect(() => {
+        if (error) {
+            checkProviders();
+        }
+    }, [error, checkProviders]);
+
+    const goTo = nextOffsets => {
         setSelected([]);
-        setPage(nextPage);
+        setOffsets(nextOffsets);
+        checkProviders();
+        // The buttons leave the page while the list loads, so the focus would be lost
+        section.current?.focus();
     };
+
+    const openConfirmation = async () => {
+        if (isChecking) {
+            return;
+        }
+
+        setChecking(true);
+        const isAllowed = await checkProviders();
+        setChecking(false);
+        setConfirming(isAllowed);
+    };
+
+    // The query shows a failure to read the list again
+    const reload = () => refetch().catch(err => console.error('The list could not be read again', err));
 
     const deleteSelected = async () => {
         setConfirming(false);
-        setResults(null);
+        setResults([]);
         setFailure(null);
         try {
             const response = await deleteOrphans({variables: {ids: selected}});
             setResults(response.data.userCleanup.deleteOrphans);
         } catch (err) {
             console.error('The deletion failed', err);
-            setFailure(t(errorKey(err, 'error.DELETE_FAILED')));
+            setFailure(err);
         }
 
         setSelected([]);
         // The button that opened the dialog is now disabled, so the focus would be lost
         section.current?.focus();
-        // A failure to read the list again is shown by the query
-        refetch().catch(err => console.error('The list could not be read again', err));
+        checkProviders();
+        reload();
     };
 
     const titleId = `uct-title-${kind}`;
-    const deleted = results?.filter(({status}) => status === 'DELETED').length ?? 0;
-    const refused = results?.filter(({status}) => status !== 'DELETED') ?? [];
 
     return (
         <Paper className={styles.uct_card} data-testid={`uct-list-${kind}`}>
@@ -74,72 +107,53 @@ export const OrphanList = ({kind}) => {
                 </Typography>
                 <Typography className={styles.uct_description}>{t(`orphans.${kind}.description`)}</Typography>
 
-                <div role="status" aria-live="polite" aria-atomic="true" className={styles.uct_message}>
-                    {deleted > 0 && <div className={`${styles.uct_alert} ${styles['uct_alert--success']}`}>{t('result.deleted', {count: deleted})}</div>}
-                    {loading && <span className={styles.uct_srOnly}>{t('loading')}</span>}
-                </div>
-                <div role="alert" aria-live="assertive" aria-atomic="true" className={styles.uct_message}>
-                    {error && <div className={`${styles.uct_alert} ${styles['uct_alert--error']}`}>{t(errorKey(error, 'error.LOAD_FAILED'))}</div>}
-                    {failure && <div className={`${styles.uct_alert} ${styles['uct_alert--error']}`}>{failure}</div>}
-                    {refused.length > 0 && (
-                        <div className={`${styles.uct_alert} ${styles['uct_alert--error']}`}>
-                            {t('result.refused', {count: refused.length})}
-                            <ul className={styles.uct_refusals}>
-                                {refused.map(({id, path, status}) => <li key={id}><strong>{path ?? id}</strong> {t(refusalKey(status))}</li>)}
-                            </ul>
-                        </div>
-                    )}
-                </div>
+                <OrphanMessages isLoading={loading} isChecking={isChecking} results={results} error={error} failure={failure}/>
 
                 {loading && <div className={styles.uct_loading}><Loader size="big"/></div>}
-                {orphans?.entries.length === 0 && !isPastTheEnd && <Typography data-testid={`uct-empty-${kind}`}>{t(`orphans.${kind}.empty`)}</Typography>}
+                {isBlocked && <Typography>{t('orphans.blocked')}</Typography>}
+                {error && !isBlocked && <Button size="big" variant="outlined" label={t('providers.checkAgain')} onClick={reload}/>}
+                {isWholeListEmpty && <Typography data-testid={`uct-empty-${kind}`}>{t(`orphans.${kind}.empty`)}</Typography>}
+                {orphans?.entries.length === 0 && !isWholeListEmpty && <Typography>{t('orphans.emptyPage')}</Typography>}
                 {orphans?.entries.length > 0 && (
-                    <>
-                        <OrphanTable
-                            kind={kind}
-                            entries={orphans.entries}
-                            selected={selected}
-                            labelledBy={titleId}
-                            isDisabled={isDeleting}
-                            onSelect={setSelected}
-                        />
-                        <div className={styles.uct_actions}>
+                    <OrphanTable
+                        kind={kind}
+                        entries={orphans.entries}
+                        selected={selected}
+                        labelledBy={titleId}
+                        isDisabled={isBusy}
+                        onSelect={setSelected}
+                    />
+                )}
+                {orphans && !isWholeListEmpty && (
+                    <div className={styles.uct_actions}>
+                        {orphans.entries.length > 0 && (
                             <Button
                                 size="big"
                                 color="danger"
                                 data-testid={`uct-delete-${kind}`}
                                 label={t('orphans.delete', {count: selected.length})}
                                 isDisabled={selected.length === 0 || isDeleting}
-                                onClick={() => setConfirming(true)}
+                                onClick={openConfirmation}
                             />
-                            <nav aria-label={t(`orphans.${kind}.pages`)} className={styles.uct_pages}>
-                                <Button
-                                    size="big"
-                                    variant="outlined"
-                                    data-testid={`uct-previous-${kind}`}
-                                    label={t('orphans.previous')}
-                                    isDisabled={page === 0 || isDeleting}
-                                    onClick={() => goTo(page - 1)}
-                                />
-                                <Typography>{t('orphans.page', {page: page + 1})}</Typography>
-                                <Button
-                                    size="big"
-                                    variant="outlined"
-                                    data-testid={`uct-next-${kind}`}
-                                    label={t('orphans.next')}
-                                    isDisabled={!orphans.hasMore || isDeleting}
-                                    onClick={() => goTo(page + 1)}
-                                />
-                            </nav>
-                        </div>
-                    </>
+                        )}
+                        <OrphanPages
+                            kind={kind}
+                            page={offsets.length}
+                            nextOffset={nextOffset}
+                            isDisabled={isBusy}
+                            onPrevious={() => goTo(offsets.slice(0, -1))}
+                            onNext={() => goTo([...offsets, nextOffset])}
+                        />
+                    </div>
                 )}
             </div>
-            <ConfirmDialog isOpen={isConfirming} kind={kind} count={selected.length} onCancel={() => setConfirming(false)} onConfirm={deleteSelected}/>
+            <ConfirmDialog isOpen={isConfirming && !isBlocked} kind={kind} count={selected.length} onCancel={() => setConfirming(false)} onConfirm={deleteSelected}/>
         </Paper>
     );
 };
 
 OrphanList.propTypes = {
-    kind: PropTypes.oneOf(['ACE', 'MEMBER']).isRequired
+    kind: PropTypes.oneOf(['ACE', 'MEMBER']).isRequired,
+    isBlocked: PropTypes.bool.isRequired,
+    checkProviders: PropTypes.func.isRequired
 };

@@ -1,19 +1,21 @@
 import {vi} from 'vitest';
-import {fireEvent, render, screen} from '@testing-library/react';
+import {act, fireEvent, render, screen, within} from '@testing-library/react';
 import {axe} from 'jest-axe';
 import {useMutation, useQuery} from '@apollo/client';
 import {UserCleanupAdmin} from '../UserCleanup';
 import {GET_PROVIDERS} from '../UserCleanup.gql';
 
-const ldap = isAvailable => ({type: 'USER', key: 'ldap', mountPoint: '/users/providers/ldap', isAvailable});
+const ldap = state => ({type: 'USER', key: 'ldap.users', mountPoint: '/users/providers/ldap', state, isAvailable: state === 'AVAILABLE'});
+const orphan = {id: 'a', name: 'a', path: '/a', nodeType: 'jnt:ace', reference: 'u:a'};
 
 describe('UserCleanupAdmin', () => {
     let refetch;
 
-    const answerProviders = answer => useQuery.mockImplementation(document => document === GET_PROVIDERS ?
+    const answerProviders = answer => useQuery.mockImplementation((document, {skip}) => document === GET_PROVIDERS ?
         {loading: false, refetch, ...answer} :
-        {loading: false, refetch: vi.fn(), data: {userCleanup: {orphans: {entries: [], hasMore: false}}}});
+        {loading: false, refetch: vi.fn(() => Promise.resolve()), data: skip ? undefined : {userCleanup: {orphans: {entries: [orphan], nextOffset: null}}}});
     const withProviders = (...providers) => answerProviders({data: {userCleanup: {providers}}});
+    const lists = () => ['ACE', 'MEMBER'].map(kind => screen.getByTestId(`uct-list-${kind}`));
 
     beforeEach(() => {
         refetch = vi.fn();
@@ -21,13 +23,13 @@ describe('UserCleanupAdmin', () => {
     });
 
     it('shows the providers and both lists, without accessibility violation', async () => {
-        withProviders(ldap(true));
+        withProviders(ldap('AVAILABLE'));
 
         const {container} = render(<UserCleanupAdmin/>);
 
         expect(screen.getByRole('heading', {level: 1, name: 'title'})).toBeInTheDocument();
         expect(screen.getByRole('table', {name: 'providers.title'})).toHaveTextContent('/users/providers/ldap');
-        expect(screen.getByText('providers.available')).toBeInTheDocument();
+        expect(screen.getByText('providers.states.AVAILABLE')).toBeInTheDocument();
         expect(screen.getByRole('note')).toHaveTextContent('warning');
         expect(screen.getByTestId('uct-list-ACE')).toBeInTheDocument();
         expect(screen.getByTestId('uct-list-MEMBER')).toBeInTheDocument();
@@ -43,17 +45,58 @@ describe('UserCleanupAdmin', () => {
         expect(screen.getByTestId('uct-list-ACE')).toBeInTheDocument();
     });
 
-    it('lists nothing while a provider is unavailable, and lets the user check again', () => {
-        withProviders(ldap(true), {...ldap(false), type: 'GROUP'});
+    it.each(['NOT_MOUNTED', 'NOT_AVAILABLE', 'NO_ENTRY'])('lists nothing while a provider is %s, and lets the user check again', async state => {
+        withProviders(ldap('AVAILABLE'), {...ldap(state), type: 'GROUP'});
+
+        const {container} = render(<UserCleanupAdmin/>);
+
+        expect(screen.getAllByRole('alert')[0]).toHaveTextContent('blocked');
+        expect(screen.getByText(`providers.states.${state}`)).toBeInTheDocument();
+        expect(screen.queryByTestId('uct-no-provider')).not.toBeInTheDocument();
+        lists().forEach(list => expect(list).toHaveTextContent('orphans.blocked'));
+        expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+        expect(await axe(container)).toHaveNoViolations();
+        fireEvent.click(screen.getByRole('button', {name: 'providers.checkAgain'}));
+        expect(refetch).toHaveBeenCalledOnce();
+    });
+
+    it('opens the confirmation only after the providers are checked again', async () => {
+        withProviders(ldap('AVAILABLE'));
+        refetch.mockResolvedValue({data: {userCleanup: {providers: [ldap('AVAILABLE')]}}});
+        render(<UserCleanupAdmin/>);
+        fireEvent.click(within(lists()[0]).getByRole('checkbox', {name: /select /}));
+
+        fireEvent.click(screen.getByTestId('uct-delete-ACE'));
+
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+        expect(await screen.findByRole('dialog')).toBeInTheDocument();
+        expect(refetch).toHaveBeenCalledOnce();
+    });
+
+    it.each([
+        ['is no longer available', () => Promise.resolve({data: {userCleanup: {providers: [ldap('NOT_MOUNTED')]}}})],
+        ['cannot be read', () => Promise.reject(new Error('refused'))]
+    ])('opens no confirmation when a provider %s', async (_, answer) => {
+        vi.spyOn(console, 'error').mockImplementation(() => {});
+        withProviders(ldap('AVAILABLE'));
+        refetch.mockImplementation(answer);
+        render(<UserCleanupAdmin/>);
+        fireEvent.click(within(lists()[0]).getByRole('checkbox', {name: /select /}));
+
+        await act(async () => fireEvent.click(screen.getByTestId('uct-delete-ACE')));
+
+        expect(refetch).toHaveBeenCalledOnce();
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    it('lists nothing and shows no old state when they cannot be read again', () => {
+        answerProviders({error: new Error('refused'), previousData: {userCleanup: {providers: [ldap('AVAILABLE')]}}});
 
         render(<UserCleanupAdmin/>);
 
-        expect(screen.getByRole('alert')).toHaveTextContent('blocked');
-        expect(screen.getByText('providers.unavailable')).toBeInTheDocument();
-        expect(screen.queryByTestId('uct-list-ACE')).not.toBeInTheDocument();
-        expect(screen.queryByTestId('uct-list-MEMBER')).not.toBeInTheDocument();
-        fireEvent.click(screen.getByRole('button', {name: 'providers.checkAgain'}));
-        expect(refetch).toHaveBeenCalledOnce();
+        expect(screen.getAllByRole('alert')[0]).toHaveTextContent('error.LOAD_FAILED');
+        expect(screen.queryByRole('table')).not.toBeInTheDocument();
+        lists().forEach(list => expect(list).toHaveTextContent('orphans.blocked'));
     });
 
     it('lists nothing when the providers cannot be read', () => {

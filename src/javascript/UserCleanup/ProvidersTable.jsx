@@ -1,6 +1,7 @@
 import PropTypes from 'prop-types';
 import {useTranslation} from 'react-i18next';
 import {Table, TableBody, TableBodyCell, TableHead, TableHeadCell, TableRow} from '@jahia/moonstone';
+import {stateKey} from './messageKeys';
 import styles from './UserCleanup.module.scss';
 
 export const ProvidersTable = ({providers, labelledBy}) => {
@@ -16,12 +17,12 @@ export const ProvidersTable = ({providers, labelledBy}) => {
                 </TableRow>
             </TableHead>
             <TableBody>
-                {providers.map(({type, key, mountPoint, isAvailable}) => (
+                {providers.map(({type, key, mountPoint, state}) => (
                     <TableRow key={`${type}-${key}-${mountPoint}`}>
                         <TableBodyCell className={styles.uct_breakable}>{key}</TableBodyCell>
                         <TableBodyCell>{t(`providers.types.${type}`)}</TableBodyCell>
                         <TableBodyCell className={styles.uct_breakable}>{mountPoint}</TableBodyCell>
-                        <TableBodyCell>{t(isAvailable ? 'providers.available' : 'providers.unavailable')}</TableBodyCell>
+                        <TableBodyCell>{t(stateKey(state))}</TableBodyCell>
                     </TableRow>
                 ))}
             </TableBody>
@@ -34,7 +35,7 @@ ProvidersTable.propTypes = {
         type: PropTypes.string.isRequired,
         key: PropTypes.string.isRequired,
         mountPoint: PropTypes.string,
-        isAvailable: PropTypes.bool.isRequired
+        state: PropTypes.string.isRequired
     })).isRequired,
     labelledBy: PropTypes.string.isRequired
 };

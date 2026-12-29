@@ -4,12 +4,12 @@
   "loading": "Wird geladen…",
   "description": "Findet und löscht die Berechtigungen und Gruppenmitgliedschaften von Benutzern und Gruppen, die nicht mehr existieren, zum Beispiel nachdem ein Benutzer aus einem LDAP-Verzeichnis entfernt wurde. Nur der Arbeitsbereich „default“ wird geprüft.",
   "warningTitle": "Prüfen Sie zuerst diese Liste:",
-  "warning": "Alle externen Anbieter dieses Servers müssen darin stehen. Ein gestoppter Anbieter erscheint nicht, und seine Benutzer und Gruppen wirken dann unten wie nicht vorhanden.",
+  "warning": "Alle externen Anbieter dieses Servers müssen darin stehen. Ein Anbieter, dessen Modul gestoppt ist, erscheint nicht, und seine Benutzer und Gruppen wirken dann unten wie nicht vorhanden.",
   "blockedTitle": "Ein externer Anbieter ist nicht verfügbar.",
   "blocked": "Seine Benutzer und Gruppen würden wie nicht vorhanden wirken. Diese Seite listet und löscht deshalb nichts, bis alle Anbieter wieder verfügbar sind.",
   "providers": {
     "title": "Externe Benutzer- und Gruppenanbieter",
-    "none": "Auf diesem Server ist kein externer Anbieter gestartet.",
+    "none": "Auf diesem Server ist kein externer Anbieter registriert oder eingebunden.",
     "key": "Anbieter",
     "type": "Liefert",
     "types": {
@@ -18,9 +18,14 @@
     },
     "mountPoint": "Pfad",
     "status": "Status",
-    "available": "Verfügbar",
-    "unavailable": "Nicht verfügbar",
-    "checkAgain": "Erneut prüfen"
+    "states": {
+      "AVAILABLE": "Verfügbar",
+      "NOT_MOUNTED": "Nicht verfügbar: registriert, aber nicht eingebunden",
+      "NOT_AVAILABLE": "Nicht verfügbar: Er antwortet nicht",
+      "NO_ENTRY": "Nicht verfügbar: Er liefert keinen Benutzer oder keine Gruppe"
+    },
+    "checkAgain": "Erneut prüfen",
+    "checking": "Externe Anbieter werden geprüft…"
   },
   "orphans": {
     "ACE": {
@@ -44,7 +49,10 @@
     "delete": "Ausgewählte Einträge löschen ({{count}})",
     "previous": "Zurück",
     "next": "Weiter",
-    "page": "Seite {{page}}"
+    "page": "Seite {{page}}",
+    "blocked": "Die Einträge werden nicht aufgelistet, solange ein externer Anbieter nicht verfügbar ist oder nicht geprüft werden kann.",
+    "emptyPage": "Kein Eintrag eines nicht vorhandenen Benutzers oder einer nicht vorhandenen Gruppe in diesem Teil des Repositorys.",
+    "incomplete": "Die Prüfung ist nicht abgeschlossen: Bisher wurden {{checked}} Einträge geprüft. Wählen Sie „Weiter“, um fortzufahren."
   },
   "confirm": {
     "title": "Ausgewählte Einträge löschen?",
@@ -73,7 +81,7 @@
   "error": {
     "LOAD_FAILED": "Die Daten konnten nicht geladen werden. Laden Sie die Seite neu oder prüfen Sie das Serverprotokoll.",
     "DELETE_FAILED": "Das Löschen ist fehlgeschlagen. Prüfen Sie das Serverprotokoll.",
-    "PROVIDER_UNAVAILABLE": "Ein externer Anbieter ist nicht verfügbar, daher können die nicht vorhandenen Benutzer nicht aufgelistet werden. Laden Sie die Seite neu, um zu sehen, welcher.",
+    "PROVIDER_UNAVAILABLE": "Ein externer Anbieter ist nicht verfügbar, daher können die nicht vorhandenen Benutzer nicht aufgelistet werden. Die Liste der Anbieter zeigt seinen Status.",
     "INVALID_PAGE": "Diese Seite der Liste existiert nicht. Laden Sie die Seite neu.",
     "INVALID_SELECTION": "Die Auswahl ist leer oder zu groß.",
     "READ_FAILED": "Das Repository konnte nicht gelesen werden. Prüfen Sie das Serverprotokoll."

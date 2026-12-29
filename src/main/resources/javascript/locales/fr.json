@@ -4,12 +4,12 @@
   "loading": "Chargement…",
   "description": "Recherche et supprime les permissions et les appartenances aux groupes des utilisateurs et des groupes qui n'existent plus, par exemple après la suppression d'un utilisateur dans un annuaire LDAP. Seul l'espace de travail « default » est vérifié.",
   "warningTitle": "Vérifiez d'abord cette liste :",
-  "warning": "tous les fournisseurs externes de ce serveur doivent y figurer. Un fournisseur arrêté n'apparaît pas, et ses utilisateurs et ses groupes semblent alors manquants ci-dessous.",
+  "warning": "tous les fournisseurs externes de ce serveur doivent y figurer. Un fournisseur dont le module est arrêté n'apparaît pas, et ses utilisateurs et ses groupes semblent alors manquants ci-dessous.",
   "blockedTitle": "Un fournisseur externe est indisponible.",
   "blocked": "Ses utilisateurs et ses groupes sembleraient manquants. Cette page ne liste et ne supprime donc rien tant que tous les fournisseurs ne sont pas de nouveau disponibles.",
   "providers": {
     "title": "Fournisseurs externes d'utilisateurs et de groupes",
-    "none": "Aucun fournisseur externe n'est démarré sur ce serveur.",
+    "none": "Aucun fournisseur externe n'est enregistré ou monté sur ce serveur.",
     "key": "Fournisseur",
     "type": "Fournit",
     "types": {
@@ -18,9 +18,14 @@
     },
     "mountPoint": "Chemin",
     "status": "État",
-    "available": "Disponible",
-    "unavailable": "Indisponible",
-    "checkAgain": "Vérifier à nouveau"
+    "states": {
+      "AVAILABLE": "Disponible",
+      "NOT_MOUNTED": "Indisponible : enregistré, mais non monté",
+      "NOT_AVAILABLE": "Indisponible : il ne répond pas",
+      "NO_ENTRY": "Indisponible : il ne donne aucun utilisateur ou groupe"
+    },
+    "checkAgain": "Vérifier à nouveau",
+    "checking": "Vérification des fournisseurs externes…"
   },
   "orphans": {
     "ACE": {
@@ -44,7 +49,10 @@
     "delete": "Supprimer les entrées sélectionnées ({{count}})",
     "previous": "Précédent",
     "next": "Suivant",
-    "page": "Page {{page}}"
+    "page": "Page {{page}}",
+    "blocked": "Les entrées ne sont pas listées tant qu'un fournisseur externe est indisponible ou ne peut pas être vérifié.",
+    "emptyPage": "Aucune entrée d'un utilisateur ou d'un groupe manquant dans cette partie du référentiel.",
+    "incomplete": "La vérification n'est pas terminée : {{checked}} entrées vérifiées jusqu'ici. Sélectionnez Suivant pour continuer."
   },
   "confirm": {
     "title": "Supprimer les entrées sélectionnées ?",
@@ -73,7 +81,7 @@
   "error": {
     "LOAD_FAILED": "Impossible de charger les données. Rechargez la page ou consultez le journal du serveur.",
     "DELETE_FAILED": "La suppression a échoué. Consultez le journal du serveur.",
-    "PROVIDER_UNAVAILABLE": "Un fournisseur externe est indisponible : impossible de lister les utilisateurs manquants. Rechargez la page pour voir lequel.",
+    "PROVIDER_UNAVAILABLE": "Un fournisseur externe est indisponible : impossible de lister les utilisateurs manquants. La liste des fournisseurs indique son état.",
     "INVALID_PAGE": "Cette page de la liste n'existe pas. Rechargez la page.",
     "INVALID_SELECTION": "La sélection est vide ou trop grande.",
     "READ_FAILED": "Impossible de lire le référentiel. Consultez le journal du serveur."

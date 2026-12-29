@@ -120,6 +120,7 @@
 
 .uct_pages {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--moon-spacing-medium);
 }

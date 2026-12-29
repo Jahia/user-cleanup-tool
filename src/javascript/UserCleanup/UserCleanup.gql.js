@@ -8,6 +8,7 @@ export const GET_PROVIDERS = gql`
                 key
                 mountPoint
                 isAvailable
+                state
             }
         }
     }
@@ -24,7 +25,7 @@ export const GET_ORPHANS = gql`
                     nodeType
                     reference
                 }
-                hasMore
+                nextOffset
             }
         }
     }

@@ -4,6 +4,12 @@ const ERROR_CODES = ['PROVIDER_UNAVAILABLE', 'INVALID_PAGE', 'INVALID_SELECTION'
 /** The reasons why the server did not delete an entry (DeletionResult.Status). */
 const REFUSALS = ['NOT_FOUND', 'WRONG_TYPE', 'NOT_ORPHAN', 'PROVIDER_UNAVAILABLE', 'FAILED'];
 
+/** The states of an external provider (ExternalProvider.State). */
+const STATES = ['AVAILABLE', 'NOT_MOUNTED', 'NOT_AVAILABLE', 'NO_ENTRY'];
+
+/** Returns the translation key of the state of a provider. */
+export const stateKey = state => `providers.states.${STATES.includes(state) ? state : 'NOT_AVAILABLE'}`;
+
 /** Returns the translation key of a GraphQL error, or the given one when the error has no known code. */
 export const errorKey = (error, fallback) => {
     const code = error?.graphQLErrors?.[0]?.extensions?.code;
