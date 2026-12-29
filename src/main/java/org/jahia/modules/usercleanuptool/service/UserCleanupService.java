@@ -1,5 +1,6 @@
 package org.jahia.modules.usercleanuptool.service;
 
+import java.io.File;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -23,6 +24,9 @@ import org.jahia.services.content.JCRTemplate;
 import org.jahia.services.sites.JahiaSitesService;
 import org.jahia.services.usermanager.JahiaGroupManagerService;
 import org.jahia.services.usermanager.JahiaUserManagerService;
+import org.jahia.utils.DatabaseUtils;
+import org.osgi.framework.FrameworkUtil;
+import org.osgi.service.cm.ConfigurationAdmin;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -55,10 +59,19 @@ public class UserCleanupService {
         final JCRTemplate template = JCRTemplate.getInstance();
         final JahiaUserManagerService users = JahiaUserManagerService.getInstance();
         final JahiaGroupManagerService groups = JahiaGroupManagerService.getInstance();
+        final String configurationFolder = System.getProperty("karaf.etc");
+        final LdapConfigurations ldapConfigurations = new LdapConfigurations(
+                () -> BundleUtils.getOsgiService(ConfigurationAdmin.class, null),
+                () -> BundleUtils.getOsgiService(LdapConfigurations.FACTORY_SERVICE, null),
+                configurationFolder == null ? null : new File(configurationFolder));
+        final StoppedProviderModules stoppedModules = new StoppedProviderModules(
+                () -> FrameworkUtil.getBundle(UserCleanupService.class).getBundleContext().getBundles(),
+                new RecordedProviderKeys(DatabaseUtils::getDatasource));
         return new UserCleanupService(template,
                 new OrphanDetector(users, groups, JahiaSitesService.getInstance(), new InternalNodes(template)),
                 new ExternalProviderRegistry(template, () -> JCRSessionFactory.getInstance().getProviderList(),
-                        new RegisteredProviders(() -> BundleUtils.getOsgiService(RegisteredProviders.SERVICE, null))),
+                        new RegisteredProviders(() -> BundleUtils.getOsgiService(RegisteredProviders.SERVICE, null)),
+                        ldapConfigurations::withoutProvider, stoppedModules::find),
                 new LookupCaches(users, groups, CacheHelper::flushEhcacheByName), MAX_CHECKED);
     }
 

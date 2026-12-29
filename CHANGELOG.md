@@ -13,7 +13,8 @@ All notable changes to the user-cleanup-tool module are documented in this file.
   8.2.3.x ships an earlier version.
 - **Nothing is listed or deleted while an external provider is unavailable.** The tool only showed a warning before, and
   still listed the users of that provider as missing. Each registered provider must be mounted, be available and give at
-  least one user or group, before and after the check of the entries.
+  least one user or group, before and after the check of the entries. An LDAP configuration without running provider, and a
+  stopped module whose provider this server used, count as unavailable.
 - **One request checks 5000 entries at most.** The page says when the check is not complete, and goes on from there.
 
 ### Added
@@ -25,9 +26,9 @@ All notable changes to the user-cleanup-tool module are documented in this file.
 - **The `cleanup-users.jsp` page of the Jahia tools.**
 
 ### Security
-- **The server checks each entry again before it deletes it.** The former page deleted any path that it received, whatever
-  the type of the node and whether its user existed or not. A user or a group must now be missing in two lookups, so that
-  one error of a directory does not delete the entries of its users.
+- **The server checks each entry again before it deletes it.** Only a permission or a group membership can be deleted, and
+  its user or group must be missing in two lookups, so that one error of a directory does not delete the entries of its
+  users.
 
 ### Fixed
 - **A user or a group whose name contains `u:` or `g:` is no longer listed as missing.** For example, the permissions of

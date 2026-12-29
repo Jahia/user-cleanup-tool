@@ -18,11 +18,11 @@ export const ProvidersTable = ({providers, labelledBy}) => {
             </TableHead>
             <TableBody>
                 {providers.map(({type, key, mountPoint, state}) => (
-                    <TableRow key={`${type}-${key}-${mountPoint}`}>
-                        <TableBodyCell className={styles.uct_breakable}>{key}</TableBodyCell>
+                    <TableRow key={`${type}-${key}-${mountPoint}`} className={styles.uct_row}>
+                        <TableBodyCell><span className={styles.uct_breakable}>{key}</span></TableBodyCell>
                         <TableBodyCell>{t(`providers.types.${type}`)}</TableBodyCell>
-                        <TableBodyCell className={styles.uct_breakable}>{mountPoint}</TableBodyCell>
-                        <TableBodyCell>{t(stateKey(state))}</TableBodyCell>
+                        <TableBodyCell><span className={styles.uct_breakable}>{mountPoint ?? t('providers.noMountPoint')}</span></TableBodyCell>
+                        <TableBodyCell><span className={styles.uct_breakable}>{t(stateKey(state))}</span></TableBodyCell>
                     </TableRow>
                 ))}
             </TableBody>

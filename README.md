@@ -26,8 +26,14 @@ A user looks missing when Jahia cannot find it, so the external providers (LDAP 
 - **A provider that is unavailable**: the page lists and deletes nothing until every provider is available. A provider
   hides its errors, so the module accepts it only when it is mounted, says that it is available, and gives at least one
   user or group. A provider that Jahia unmounted after some errors stays in the list, as unavailable.
-- **A provider whose module is stopped**: Jahia does not know it any more, so the module cannot detect it. Its users and
-  groups look missing. **Check that every external provider of your server is in the list at the top of the page.**
+- **An LDAP configuration without provider**, for example because the LDAP module is stopped: the page lists and deletes
+  nothing. Start the module, or remove the configuration (`org.jahia.services.usermanager.ldap-*.cfg`) if the directory no
+  longer exists. The module reads the names of the configurations, never their values.
+- **Another stopped module that can have a provider**: the page lists and deletes nothing when this server used an external
+  provider that is not running. Start the module, or uninstall it if its users no longer exist. A server that never had an
+  external provider is not concerned.
+- **A provider that left no trace**, for example because its module was uninstalled: the module cannot detect it, and its
+  users and groups look missing. **Check that every external provider of your server is in the list at the top of the page.**
 
 The status of a provider is one of these:
 
@@ -37,6 +43,8 @@ The status of a provider is one of these:
 | `NOT_MOUNTED` | It is registered, but Jahia did not mount it or unmounted it |
 | `NOT_AVAILABLE` | It does not answer |
 | `NO_ENTRY` | It gives no user, or no group, at all. This also blocks the tool for a directory that has a group configuration but no group: remove that configuration |
+| `CONFIGURATION_WITHOUT_PROVIDER` | It is an LDAP configuration that has no running provider. The key is the name of its file, or else its PID |
+| `MODULE_STOPPED` | It is a stopped module, and an external provider that this server used is not running. The key is the name of the module |
 
 You cannot undo a deletion.
 

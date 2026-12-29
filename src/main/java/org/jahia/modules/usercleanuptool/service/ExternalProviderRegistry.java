@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -29,20 +30,35 @@ import org.slf4j.LoggerFactory;
  * <p>A provider hides its errors: during the first ones it says that it is available and its searches find nobody, then
  * Jahia unmounts it. So the providers to expect are the registered ones and the mounted ones together, and each of
  * them must be mounted, be available and give at least one user or group.
+ *
+ * <p>Jahia forgets the provider of a module that stops, so an LDAP configuration or a stopped module that lacks its
+ * provider is also returned, as one that is not available.
  */
 class ExternalProviderRegistry {
 
     private static final Logger logger = LoggerFactory.getLogger(ExternalProviderRegistry.class);
     private static final Pattern MOUNT_POINT = Pattern.compile("(?:/sites/[^/]+)?/(users|groups)/providers/[^/]+");
+    /** What Jahia adds to the key of a directory, for its users and for its groups. */
+    private static final Pattern SUFFIX = Pattern.compile("\\.(?:users|groups)$");
 
     private final JCRTemplate template;
     private final Supplier<List<JCRStoreProvider>> mounted;
     private final Supplier<List<JCRStoreProvider>> registered;
+    private final Function<Set<String>, List<String>> configurationsWithoutProvider;
+    private final Function<Set<String>, List<String>> stoppedModules;
 
-    ExternalProviderRegistry(JCRTemplate template, Supplier<List<JCRStoreProvider>> mounted, Supplier<List<JCRStoreProvider>> registered) {
+    /**
+     * @param configurationsWithoutProvider gives the LDAP configurations that lack a provider, from the keys of the
+     *            registered directories
+     * @param stoppedModules gives the stopped modules that lack a provider, from the keys of the running providers
+     */
+    ExternalProviderRegistry(JCRTemplate template, Supplier<List<JCRStoreProvider>> mounted, Supplier<List<JCRStoreProvider>> registered,
+            Function<Set<String>, List<String>> configurationsWithoutProvider, Function<Set<String>, List<String>> stoppedModules) {
         this.template = template;
         this.mounted = mounted;
         this.registered = registered;
+        this.configurationsWithoutProvider = configurationsWithoutProvider;
+        this.stoppedModules = stoppedModules;
     }
 
     /** Reads the providers and checks each of them now. */
@@ -50,10 +66,20 @@ class ExternalProviderRegistry {
         final Map<String, JCRStoreProvider> mountedProviders = byMountPoint(mounted.get());
         final Map<String, JCRStoreProvider> expected = byMountPoint(registered.get());
         expected.putAll(mountedProviders);
-        return template.doExecuteWithSystemSession(session -> expected.values().stream()
+        final List<ExternalProvider> providers = template.doExecuteWithSystemSession(session -> expected.values().stream()
                 .map(provider -> check(provider, mountedProviders.containsKey(provider.getMountPoint()), session))
                 .sorted(Comparator.comparing(ExternalProvider::getType))
                 .collect(Collectors.toCollection(ArrayList::new)));
+        // From the same reading of the providers, so that one that stops meanwhile is not missed by both
+        final Set<String> keys = expected.values().stream().map(JCRStoreProvider::getKey).collect(Collectors.toSet());
+        final Set<String> directories = keys.stream().map(key -> SUFFIX.matcher(key).replaceFirst("")).collect(Collectors.toSet());
+        configurationsWithoutProvider.apply(directories).forEach(name -> providers.add(notRunning(name, State.CONFIGURATION_WITHOUT_PROVIDER)));
+        stoppedModules.apply(keys).forEach(name -> providers.add(notRunning(name, State.MODULE_STOPPED)));
+        return providers;
+    }
+
+    private static ExternalProvider notRunning(String name, State state) {
+        return new ExternalProvider(Type.USER_OR_GROUP, name, null, state);
     }
 
     /**
@@ -72,7 +98,10 @@ class ExternalProviderRegistry {
             logger.error("Cannot read the external user and group providers", e);
             throw new ProviderUnavailableException();
         }
-        if (!providers.stream().allMatch(ExternalProvider::isAvailable)) {
+        final List<String> unavailable = providers.stream().filter(provider -> !provider.isAvailable())
+                .map(provider -> LogText.of(provider.getKey()) + " " + provider.getState()).collect(Collectors.toList());
+        if (!unavailable.isEmpty()) {
+            logger.warn("The missing users and groups cannot be told: {}", unavailable);
             throw new ProviderUnavailableException();
         }
         return providers.stream().map(ExternalProvider::getMountPoint).collect(Collectors.toSet());

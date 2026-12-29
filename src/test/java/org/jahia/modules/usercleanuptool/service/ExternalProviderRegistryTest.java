@@ -34,6 +34,8 @@ public class ExternalProviderRegistryTest {
     private FakeRepository repository;
     private List<JCRStoreProvider> mounted;
     private List<JCRStoreProvider> registered;
+    private final List<String> configured = new ArrayList<>();
+    private final List<String> stoppedModules = new ArrayList<>();
     private ExternalProviderRegistry registry;
 
     @Before
@@ -42,7 +44,9 @@ public class ExternalProviderRegistryTest {
         mounted = new ArrayList<>();
         registered = new ArrayList<>();
         mounted.add(provider("default", "/", true));
-        registry = new ExternalProviderRegistry(repository.template, () -> mounted, () -> registered);
+        registry = new ExternalProviderRegistry(repository.template, () -> mounted, () -> registered,
+                keys -> configured.stream().filter(key -> !keys.contains(key)).map(key -> key + ".cfg").collect(Collectors.toList()),
+                keys -> stoppedModules);
     }
 
     /** A provider that answers. It gives one user and one group, unless {@code hasEntries} is false. */
@@ -159,7 +163,7 @@ public class ExternalProviderRegistryTest {
     public void refusesWhenTheRegisteredProvidersCannotBeRead() {
         registry = new ExternalProviderRegistry(repository.template, () -> mounted, () -> {
             throw new IllegalStateException("unreadable");
-        });
+        }, keys -> Collections.emptyList(), keys -> Collections.emptyList());
 
         assertRefused();
     }
@@ -174,5 +178,31 @@ public class ExternalProviderRegistryTest {
         registered.clear();
 
         assertThrows(ProviderUnavailableException.class, () -> registry.checkStill(Collections.singleton(USERS)));
+    }
+
+    /** Jahia forgets the providers of the LDAP module when it stops, but the configuration stays. */
+    @Test
+    public void refusesAConfigurationWhoseModuleIsStopped() throws Exception {
+        configured.add("ldap");
+        start("ldap.users", USERS, true);
+        start("ldap.groups", GROUPS, true);
+        assertEquals(new HashSet<>(Arrays.asList(USERS, GROUPS)), registry.checkAll());
+
+        mounted.subList(1, 3).clear();
+        registered.clear();
+
+        assertEquals(Collections.singletonList("USER_OR_GROUP ldap.cfg null CONFIGURATION_WITHOUT_PROVIDER false"), describe());
+        assertRefused();
+
+        configured.clear(); // removed on purpose
+        assertEquals(Collections.emptySet(), registry.checkAll());
+    }
+
+    @Test
+    public void refusesAStoppedModuleWhoseProviderIsNotRunning() throws Exception {
+        stoppedModules.add("sso");
+
+        assertEquals(Collections.singletonList("USER_OR_GROUP sso null MODULE_STOPPED false"), describe());
+        assertRefused();
     }
 }

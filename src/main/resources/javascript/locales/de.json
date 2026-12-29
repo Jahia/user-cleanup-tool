@@ -4,7 +4,7 @@
   "loading": "Wird geladen…",
   "description": "Findet und löscht die Berechtigungen und Gruppenmitgliedschaften von Benutzern und Gruppen, die nicht mehr existieren, zum Beispiel nachdem ein Benutzer aus einem LDAP-Verzeichnis entfernt wurde. Nur der Arbeitsbereich „default“ wird geprüft.",
   "warningTitle": "Prüfen Sie zuerst diese Liste:",
-  "warning": "Alle externen Anbieter dieses Servers müssen darin stehen. Ein Anbieter, dessen Modul gestoppt ist, erscheint nicht, und seine Benutzer und Gruppen wirken dann unten wie nicht vorhanden.",
+  "warning": "Alle externen Anbieter dieses Servers müssen darin stehen. Ein Anbieter kann darin fehlen, zum Beispiel wenn sein Modul deinstalliert wurde, und seine Benutzer und Gruppen wirken dann unten wie nicht vorhanden.",
   "blockedTitle": "Ein externer Anbieter ist nicht verfügbar.",
   "blocked": "Seine Benutzer und Gruppen würden wie nicht vorhanden wirken. Diese Seite listet und löscht deshalb nichts, bis alle Anbieter wieder verfügbar sind.",
   "providers": {
@@ -14,15 +14,19 @@
     "type": "Liefert",
     "types": {
       "USER": "Benutzer",
-      "GROUP": "Gruppen"
+      "GROUP": "Gruppen",
+      "USER_OR_GROUP": "Benutzer oder Gruppen"
     },
     "mountPoint": "Pfad",
+    "noMountPoint": "Keiner",
     "status": "Status",
     "states": {
       "AVAILABLE": "Verfügbar",
       "NOT_MOUNTED": "Nicht verfügbar: registriert, aber nicht eingebunden",
       "NOT_AVAILABLE": "Nicht verfügbar: Er antwortet nicht",
-      "NO_ENTRY": "Nicht verfügbar: Er liefert keinen Benutzer oder keine Gruppe"
+      "NO_ENTRY": "Nicht verfügbar: Er liefert keinen Benutzer oder keine Gruppe",
+      "CONFIGURATION_WITHOUT_PROVIDER": "Nicht verfügbar: Diese LDAP-Konfiguration hat keinen laufenden Anbieter. Starten Sie das LDAP-Modul oder korrigieren Sie die Konfiguration. Entfernen Sie die Konfiguration nur, wenn das Verzeichnis nicht mehr existiert.",
+      "MODULE_STOPPED": "Nicht verfügbar: Dieses Modul ist gestoppt, und ein Anbieter, den dieser Server verwendet hat, läuft nicht. Starten Sie das Modul. Deinstallieren Sie es nur, wenn seine Benutzer nicht mehr existieren."
     },
     "checkAgain": "Erneut prüfen",
     "checking": "Externe Anbieter werden geprüft…"
@@ -64,7 +68,7 @@
       "one": "{{count}} Gruppenmitgliedschaft wird gelöscht. Dies kann nicht rückgängig gemacht werden.",
       "other": "{{count}} Gruppenmitgliedschaften werden gelöscht. Dies kann nicht rückgängig gemacht werden."
     },
-    "providers": "Stellen Sie sicher, dass kein externer Anbieter gestoppt ist: Seine Benutzer würden diese Einträge verlieren.",
+    "providers": "Stellen Sie sicher, dass alle externen Anbieter dieses Servers in der Liste stehen: Die Benutzer eines fehlenden Anbieters würden diese Einträge verlieren.",
     "cancel": "Abbrechen",
     "delete": {
       "one": "{{count}} Eintrag löschen",

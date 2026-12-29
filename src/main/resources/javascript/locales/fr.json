@@ -4,7 +4,7 @@
   "loading": "Chargement…",
   "description": "Recherche et supprime les permissions et les appartenances aux groupes des utilisateurs et des groupes qui n'existent plus, par exemple après la suppression d'un utilisateur dans un annuaire LDAP. Seul l'espace de travail « default » est vérifié.",
   "warningTitle": "Vérifiez d'abord cette liste :",
-  "warning": "tous les fournisseurs externes de ce serveur doivent y figurer. Un fournisseur dont le module est arrêté n'apparaît pas, et ses utilisateurs et ses groupes semblent alors manquants ci-dessous.",
+  "warning": "tous les fournisseurs externes de ce serveur doivent y figurer. Un fournisseur peut en être absent, par exemple si son module a été désinstallé, et ses utilisateurs et ses groupes semblent alors manquants ci-dessous.",
   "blockedTitle": "Un fournisseur externe est indisponible.",
   "blocked": "Ses utilisateurs et ses groupes sembleraient manquants. Cette page ne liste et ne supprime donc rien tant que tous les fournisseurs ne sont pas de nouveau disponibles.",
   "providers": {
@@ -14,15 +14,19 @@
     "type": "Fournit",
     "types": {
       "USER": "Utilisateurs",
-      "GROUP": "Groupes"
+      "GROUP": "Groupes",
+      "USER_OR_GROUP": "Utilisateurs ou groupes"
     },
     "mountPoint": "Chemin",
+    "noMountPoint": "Aucun",
     "status": "État",
     "states": {
       "AVAILABLE": "Disponible",
       "NOT_MOUNTED": "Indisponible : enregistré, mais non monté",
       "NOT_AVAILABLE": "Indisponible : il ne répond pas",
-      "NO_ENTRY": "Indisponible : il ne donne aucun utilisateur ou groupe"
+      "NO_ENTRY": "Indisponible : il ne donne aucun utilisateur ou groupe",
+      "CONFIGURATION_WITHOUT_PROVIDER": "Indisponible : cette configuration LDAP n'a aucun fournisseur actif. Démarrez le module LDAP ou corrigez la configuration. Ne supprimez la configuration que si l'annuaire n'existe plus.",
+      "MODULE_STOPPED": "Indisponible : ce module est arrêté, et un fournisseur que ce serveur a utilisé n'est pas actif. Démarrez le module. Ne le désinstallez que si ses utilisateurs n'existent plus."
     },
     "checkAgain": "Vérifier à nouveau",
     "checking": "Vérification des fournisseurs externes…"
@@ -64,7 +68,7 @@
       "one": "{{count}} appartenance à un groupe sera supprimée. Cette action est irréversible.",
       "other": "{{count}} appartenances à des groupes seront supprimées. Cette action est irréversible."
     },
-    "providers": "Assurez-vous qu'aucun fournisseur externe n'est arrêté : ses utilisateurs perdraient ces entrées.",
+    "providers": "Assurez-vous que tous les fournisseurs externes de ce serveur sont dans la liste : les utilisateurs d'un fournisseur absent perdraient ces entrées.",
     "cancel": "Annuler",
     "delete": {
       "one": "Supprimer {{count}} entrée",

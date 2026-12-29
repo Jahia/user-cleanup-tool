@@ -13,7 +13,14 @@ public final class ExternalProvider {
     /** What the provider gives. */
     @GraphQLName("UserCleanupProviderType")
     @GraphQLDescription("What an external provider gives")
-    public enum Type { USER, GROUP }
+    public enum Type {
+        /** Users. */
+        USER,
+        /** Groups. */
+        GROUP,
+        /** Users, groups or both: this is not known while the provider is not running. */
+        USER_OR_GROUP
+    }
 
     /** Whether the provider answers, or why its users and groups cannot be told from missing ones. */
     @GraphQLName("UserCleanupProviderState")
@@ -26,7 +33,11 @@ public final class ExternalProvider {
         /** It is mounted but does not answer. */
         NOT_AVAILABLE,
         /** It gives no user or no group at all, as it does when an error is hidden. */
-        NO_ENTRY
+        NO_ENTRY,
+        /** The key is an LDAP configuration without provider, as when the LDAP module is stopped. */
+        CONFIGURATION_WITHOUT_PROVIDER,
+        /** The key is a stopped module, and a provider that this server used is not running. */
+        MODULE_STOPPED
     }
 
     private final Type type;
@@ -52,7 +63,7 @@ public final class ExternalProvider {
     @GraphQLField
     @GraphQLNonNull
     @GraphQLName("key")
-    @GraphQLDescription("Key of the provider")
+    @GraphQLDescription("Key of the provider, or the name of the configuration or module that has no running provider")
     public String getKey() {
         return key;
     }

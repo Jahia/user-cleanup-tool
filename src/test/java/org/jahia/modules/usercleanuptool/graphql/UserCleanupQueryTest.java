@@ -100,4 +100,11 @@ public class UserCleanupQueryTest {
         assertCode("READ_FAILED", () -> query.getOrphans(EntryKind.ACE, 0, 25));
         assertCode("READ_FAILED", () -> query.getProviders());
     }
+
+    @Test
+    public void reportsAConfigurationThatCannotBeRead() throws Exception {
+        when(service.getProviders()).thenThrow(new IllegalStateException("internal detail"));
+
+        assertCode("READ_FAILED", () -> query.getProviders());
+    }
 }

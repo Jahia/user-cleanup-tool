@@ -5,7 +5,7 @@ const ERROR_CODES = ['PROVIDER_UNAVAILABLE', 'INVALID_PAGE', 'INVALID_SELECTION'
 const REFUSALS = ['NOT_FOUND', 'WRONG_TYPE', 'NOT_ORPHAN', 'PROVIDER_UNAVAILABLE', 'FAILED'];
 
 /** The states of an external provider (ExternalProvider.State). */
-const STATES = ['AVAILABLE', 'NOT_MOUNTED', 'NOT_AVAILABLE', 'NO_ENTRY'];
+const STATES = ['AVAILABLE', 'NOT_MOUNTED', 'NOT_AVAILABLE', 'NO_ENTRY', 'CONFIGURATION_WITHOUT_PROVIDER', 'MODULE_STOPPED'];
 
 /** Returns the translation key of the state of a provider. */
 export const stateKey = state => `providers.states.${STATES.includes(state) ? state : 'NOT_AVAILABLE'}`;

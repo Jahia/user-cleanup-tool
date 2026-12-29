@@ -38,12 +38,12 @@ public class UserCleanupQuery {
 
     @GraphQLField
     @GraphQLName("providers")
-    @GraphQLDescription("The external user and group providers, checked now. A provider whose module is stopped is not in this list, and its users look missing.")
+    @GraphQLDescription("The external user and group providers, checked now, with each LDAP configuration and each stopped module that lacks its provider. A provider whose module was uninstalled can be absent, and its users then look missing.")
     @GraphQLRequiresPermission(PERMISSION)
     public List<ExternalProvider> getProviders() {
         try {
             return service.getProviders();
-        } catch (RepositoryException e) {
+        } catch (RepositoryException | IllegalStateException e) {
             logger.error("Cannot read the external providers", e);
             throw new UserCleanupGqlException(Code.READ_FAILED);
         }

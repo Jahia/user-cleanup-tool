@@ -60,6 +60,20 @@ describe('UserCleanupAdmin', () => {
         expect(refetch).toHaveBeenCalledOnce();
     });
 
+    it.each(['CONFIGURATION_WITHOUT_PROVIDER', 'MODULE_STOPPED'])('names what has no running provider, and what to do, when it is %s', async state => {
+        withProviders({type: 'USER_OR_GROUP', key: 'the-name', mountPoint: null, state, isAvailable: false});
+
+        const {container} = render(<UserCleanupAdmin/>);
+
+        expect(screen.getByTestId('uct-blocked')).toBeInTheDocument();
+        const row = screen.getByRole('cell', {name: 'the-name'}).closest('tr');
+        expect(row).toHaveTextContent('providers.types.USER_OR_GROUP');
+        expect(row).toHaveTextContent('providers.noMountPoint');
+        expect(row).toHaveTextContent(`providers.states.${state}`);
+        lists().forEach(list => expect(list).toHaveTextContent('orphans.blocked'));
+        expect(await axe(container)).toHaveNoViolations();
+    });
+
     it('opens the confirmation only after the providers are checked again', async () => {
         withProviders(ldap('AVAILABLE'));
         refetch.mockResolvedValue({data: {userCleanup: {providers: [ldap('AVAILABLE')]}}});

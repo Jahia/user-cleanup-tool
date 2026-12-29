@@ -4,7 +4,7 @@
   "loading": "Loading…",
   "description": "Find and delete the permissions and the group memberships of users and groups that no longer exist, for example after a user was removed from an LDAP directory. Only the default workspace is checked.",
   "warningTitle": "Check this list first:",
-  "warning": "every external provider of this server must be in it. A provider whose module is stopped does not appear, and its users and groups then look missing below.",
+  "warning": "every external provider of this server must be in it. A provider can be absent from it, for example when its module was uninstalled, and its users and groups then look missing below.",
   "blockedTitle": "An external provider is unavailable.",
   "blocked": "Its users and groups would look missing, so this page lists and deletes nothing until every provider is available again.",
   "providers": {
@@ -14,15 +14,19 @@
     "type": "Provides",
     "types": {
       "USER": "Users",
-      "GROUP": "Groups"
+      "GROUP": "Groups",
+      "USER_OR_GROUP": "Users or groups"
     },
     "mountPoint": "Path",
+    "noMountPoint": "None",
     "status": "Status",
     "states": {
       "AVAILABLE": "Available",
       "NOT_MOUNTED": "Unavailable: registered, but not mounted",
       "NOT_AVAILABLE": "Unavailable: it does not answer",
-      "NO_ENTRY": "Unavailable: it gives no user or group"
+      "NO_ENTRY": "Unavailable: it gives no user or group",
+      "CONFIGURATION_WITHOUT_PROVIDER": "Unavailable: this LDAP configuration has no running provider. Start the LDAP module or correct the configuration. Remove the configuration only if the directory no longer exists.",
+      "MODULE_STOPPED": "Unavailable: this module is stopped, and a provider that this server used is not running. Start the module. Uninstall it only if its users no longer exist."
     },
     "checkAgain": "Check again",
     "checking": "Checking the external providers…"
@@ -64,7 +68,7 @@
       "one": "{{count}} group membership will be deleted. You cannot undo this.",
       "other": "{{count}} group memberships will be deleted. You cannot undo this."
     },
-    "providers": "Make sure that no external provider is stopped: its users would lose these entries.",
+    "providers": "Make sure that every external provider of this server is in the list: the users of an absent one would lose these entries.",
     "cancel": "Cancel",
     "delete": {
       "one": "Delete {{count}} entry",
