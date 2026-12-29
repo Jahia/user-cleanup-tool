@@ -35,10 +35,15 @@ public class UserCleanupMutation {
     @GraphQLRequiresPermission(UserCleanupQuery.PERMISSION)
     public List<DeletionResult> deleteOrphans(
             @GraphQLName("ids") @GraphQLNonNull @GraphQLDescription("Identifiers of the entries to delete, 100 at most") List<@GraphQLNonNull String> ids) {
-        if (ids == null || ids.isEmpty() || ids.size() > MAX_ENTRIES) {
+        if (ids == null || ids.isEmpty() || ids.size() > MAX_ENTRIES || !ids.stream().allMatch(UserCleanupMutation::isIdentifier)) {
             throw new UserCleanupGqlException(Code.INVALID_SELECTION);
         }
         final JahiaUser user = currentUser.get();
         return service.delete(ids, user != null ? user.getUserKey() : "unknown");
+    }
+
+    /** An identifier can be another value than a UUID in an external provider, but it has no control character. */
+    private static boolean isIdentifier(String id) {
+        return id != null && !id.isEmpty() && id.chars().noneMatch(Character::isISOControl);
     }
 }

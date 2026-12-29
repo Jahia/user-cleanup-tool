@@ -8,17 +8,17 @@ import graphql.annotations.annotationTypes.GraphQLField;
 import graphql.annotations.annotationTypes.GraphQLName;
 import graphql.annotations.annotationTypes.GraphQLNonNull;
 
-/** One page of a list. The total is not known, because it would need a check of every entry. */
+/** One page of a list. The number of orphans is not known, because it would need a check of every entry. */
 @GraphQLName("UserCleanupPage")
 @GraphQLDescription("One page of a list of orphan entries")
 public final class OrphanPage {
 
     private final List<OrphanEntry> entries;
-    private final boolean hasMore;
+    private final Integer nextOffset;
 
-    public OrphanPage(List<OrphanEntry> entries, boolean hasMore) {
+    public OrphanPage(List<OrphanEntry> entries, Integer nextOffset) {
         this.entries = Collections.unmodifiableList(entries);
-        this.hasMore = hasMore;
+        this.nextOffset = nextOffset;
     }
 
     @GraphQLField
@@ -29,11 +29,11 @@ public final class OrphanPage {
         return entries;
     }
 
+    /** The server checks a limited number of entries for each call, so a page can be short, or empty, before the end. */
     @GraphQLField
-    @GraphQLNonNull
-    @GraphQLName("hasMore")
-    @GraphQLDescription("Whether another page follows")
-    public boolean hasMore() {
-        return hasMore;
+    @GraphQLName("nextOffset")
+    @GraphQLDescription("Number of entries checked so far, to give as the offset of the next page. Null when every entry was checked.")
+    public Integer getNextOffset() {
+        return nextOffset;
     }
 }

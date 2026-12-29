@@ -51,4 +51,12 @@ public class UserCleanupMutationTest {
         UserCleanupQueryTest.assertCode("INVALID_SELECTION", () -> mutation.deleteOrphans(Collections.nCopies(101, "a")));
         verify(service, never()).delete(any(), any());
     }
+
+    @Test
+    public void refusesAnIdentifierWithAControlCharacter() {
+        for (String id : new String[] {"a\nUser admin deleted", "a\u0000", "a\u0085", "", null}) {
+            UserCleanupQueryTest.assertCode("INVALID_SELECTION", () -> mutation.deleteOrphans(Arrays.asList("b", id)));
+        }
+        verify(service, never()).delete(any(), any());
+    }
 }

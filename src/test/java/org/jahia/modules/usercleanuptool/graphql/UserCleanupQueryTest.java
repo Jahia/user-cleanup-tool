@@ -64,7 +64,7 @@ public class UserCleanupQueryTest {
 
     @Test
     public void readsTheFirst25OrphansByDefault() throws Exception {
-        OrphanPage page = new OrphanPage(Collections.emptyList(), false);
+        OrphanPage page = new OrphanPage(Collections.emptyList(), null);
         when(service.getOrphans(EntryKind.ACE, 0, 25)).thenReturn(page);
 
         assertSame(page, query.getOrphans(EntryKind.ACE, null, null));

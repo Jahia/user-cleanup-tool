@@ -1,6 +1,5 @@
 package org.jahia.modules.usercleanuptool.service;
 
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -13,7 +12,6 @@ import java.util.stream.Collectors;
 
 import javax.jcr.ItemNotFoundException;
 import javax.jcr.RepositoryException;
-import javax.jcr.query.Query;
 
 import org.jahia.modules.usercleanuptool.service.DeletionResult.Status;
 import org.jahia.osgi.BundleUtils;
@@ -22,7 +20,6 @@ import org.jahia.services.content.JCRNodeWrapper;
 import org.jahia.services.content.JCRSessionFactory;
 import org.jahia.services.content.JCRSessionWrapper;
 import org.jahia.services.content.JCRTemplate;
-import org.jahia.services.query.ScrollableQuery;
 import org.jahia.services.sites.JahiaSitesService;
 import org.jahia.services.usermanager.JahiaGroupManagerService;
 import org.jahia.services.usermanager.JahiaUserManagerService;
@@ -36,16 +33,19 @@ import org.slf4j.LoggerFactory;
 public class UserCleanupService {
 
     private static final Logger logger = LoggerFactory.getLogger(UserCleanupService.class);
-    private static final int QUERY_STEP = 30;
+    /** The number of entries that one call can check, so that a large repository without orphan is not read at once. */
+    private static final int MAX_CHECKED = 5000;
 
     private final JCRTemplate template;
     private final OrphanDetector detector;
+    private final OrphanScanner scanner;
     private final ExternalProviderRegistry providers;
     private final LookupCaches caches;
 
-    UserCleanupService(JCRTemplate template, OrphanDetector detector, ExternalProviderRegistry providers, LookupCaches caches) {
+    UserCleanupService(JCRTemplate template, OrphanDetector detector, ExternalProviderRegistry providers, LookupCaches caches, int maxChecked) {
         this.template = template;
         this.detector = detector;
+        this.scanner = new OrphanScanner(detector, maxChecked);
         this.providers = providers;
         this.caches = caches;
     }
@@ -59,7 +59,7 @@ public class UserCleanupService {
                 new OrphanDetector(users, groups, JahiaSitesService.getInstance(), new InternalNodes(template)),
                 new ExternalProviderRegistry(template, () -> JCRSessionFactory.getInstance().getProviderList(),
                         new RegisteredProviders(() -> BundleUtils.getOsgiService(RegisteredProviders.SERVICE, null))),
-                new LookupCaches(users, groups, CacheHelper::flushEhcacheByName));
+                new LookupCaches(users, groups, CacheHelper::flushEhcacheByName), MAX_CHECKED);
     }
 
     public List<ExternalProvider> getProviders() throws RepositoryException {
@@ -67,7 +67,8 @@ public class UserCleanupService {
     }
 
     /**
-     * Returns the orphans of a kind, from the given position.
+     * Returns the orphans of a kind, from the given position among the entries of that kind. An entry must be missing in
+     * two lookups.
      *
      * @throws ProviderUnavailableException if an external provider is not available, before or after the reading: its
      *         users would look missing
@@ -75,29 +76,16 @@ public class UserCleanupService {
     public OrphanPage getOrphans(EntryKind kind, int offset, int limit) throws RepositoryException, ProviderUnavailableException {
         final Set<String> proven = providers.checkAll();
         caches.forgetMissing(!proven.isEmpty());
-        final List<OrphanEntry> found = template.doExecuteWithSystemSession(session -> findOrphans(session, kind, offset, limit + 1));
-        if (found.isEmpty()) {
-            return new OrphanPage(found, false);
+        final OrphanPage page = template.doExecuteWithSystemSession(session -> scanner.scan(session, kind, offset, limit));
+        if (page.getEntries().isEmpty()) {
+            return page;
         }
-        final boolean hasMore = found.size() > limit;
-        final List<String> ids = found.stream().limit(limit).map(OrphanEntry::getId).collect(Collectors.toList());
 
         caches.forgetMissing(!proven.isEmpty());
-        final Map<String, Lookup> second = lookUp(ids);
+        final Map<String, Lookup> second = lookUp(page.getEntries().stream().map(OrphanEntry::getId).collect(Collectors.toList()));
         providers.checkStill(proven);
-        return new OrphanPage(found.stream().limit(limit).filter(entry -> second.get(entry.getId()).isOrphan()).collect(Collectors.toList()), hasMore);
-    }
-
-    private List<OrphanEntry> findOrphans(JCRSessionWrapper session, EntryKind kind, int offset, int capacity) throws RepositoryException {
-        final List<JCRNodeWrapper> nodes = new ArrayList<>();
-        final Query query = session.getWorkspace().getQueryManager().createQuery(kind.getQuery(), Query.JCR_SQL2);
-        new ScrollableQuery(QUERY_STEP, query).execute(new Scroller(node -> detector.isOrphan(kind, node), nodes, capacity, offset));
-
-        final List<OrphanEntry> entries = new ArrayList<>();
-        for (JCRNodeWrapper node : nodes) {
-            entries.add(new OrphanEntry(node.getIdentifier(), node.getName(), node.getPath(), node.getPrimaryNodeTypeName(), kind.getReference(node)));
-        }
-        return entries;
+        return new OrphanPage(page.getEntries().stream().filter(entry -> second.get(entry.getId()).isOrphan()).collect(Collectors.toList()),
+                page.getNextOffset());
     }
 
     /**

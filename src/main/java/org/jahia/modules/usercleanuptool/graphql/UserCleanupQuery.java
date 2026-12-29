@@ -38,7 +38,7 @@ public class UserCleanupQuery {
 
     @GraphQLField
     @GraphQLName("providers")
-    @GraphQLDescription("The external user and group providers. A stopped provider is not in this list, and its users look missing.")
+    @GraphQLDescription("The external user and group providers, checked now. A provider whose module is stopped is not in this list, and its users look missing.")
     @GraphQLRequiresPermission(PERMISSION)
     public List<ExternalProvider> getProviders() {
         try {
@@ -51,11 +51,11 @@ public class UserCleanupQuery {
 
     @GraphQLField
     @GraphQLName("orphans")
-    @GraphQLDescription("The entries of the default workspace that refer to a missing user or group. Refused while an external provider is not available.")
+    @GraphQLDescription("The entries of the default workspace that refer to a missing user or group. Refused while an external provider is not available. One call checks 5000 entries at most.")
     @GraphQLRequiresPermission(PERMISSION)
     public OrphanPage getOrphans(
             @GraphQLName("kind") @GraphQLNonNull @GraphQLDescription("The kind of entries to list") EntryKind kind,
-            @GraphQLName("offset") @GraphQLDescription("Number of orphans to skip, 0 by default") Integer offset,
+            @GraphQLName("offset") @GraphQLDescription("Number of entries to skip: 0 by default, then the nextOffset of the page before") Integer offset,
             @GraphQLName("limit") @GraphQLDescription("Size of the page, 25 by default and 100 at most") Integer limit) {
         final int start = offset == null ? 0 : offset;
         final int size = limit == null ? DEFAULT_LIMIT : limit;

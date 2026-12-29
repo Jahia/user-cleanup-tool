@@ -18,7 +18,7 @@ public class UserCleanupGqlException extends BaseGqlClientException {
     public enum Code {
         PROVIDER_UNAVAILABLE("An external user or group provider is not available, so its users cannot be told from missing ones"),
         INVALID_PAGE("The offset must be 0 or more, and the limit from 1 to " + UserCleanupQuery.MAX_LIMIT),
-        INVALID_SELECTION("Give from 1 to " + UserCleanupMutation.MAX_ENTRIES + " entries to delete"),
+        INVALID_SELECTION("Give from 1 to " + UserCleanupMutation.MAX_ENTRIES + " entries to delete, by their identifiers"),
         READ_FAILED("The repository could not be read, see the server log");
 
         private final String message;

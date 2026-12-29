@@ -75,11 +75,13 @@ final class FakeRepository {
         when(query.execute()).thenAnswer(call -> {
             List<JCRNodeWrapper> found = new ArrayList<>();
             for (JCRNodeWrapper node : nodes.values()) {
-                if (isAceQuery ? node.isNodeType("jnt:ace") : "jnt:member".equals(node.getPrimaryNodeTypeName())) {
+                if (node == null) {
+                    found.add(null);
+                } else if (isAceQuery ? node.isNodeType("jnt:ace") : "jnt:member".equals(node.getPrimaryNodeTypeName())) {
                     found.add(node);
                 }
             }
-            return result(found.stream().skip(window[1]).limit(window[0]).collect(Collectors.toList()));
+            return result(new ArrayList<>(found.stream().skip(window[1]).limit(window[0]).collect(Collectors.toList())));
         });
         return query;
     }
@@ -123,6 +125,11 @@ final class FakeRepository {
         doAnswer(call -> nodes.remove(id)).when(node).remove();
         nodes.put(id, node);
         return node;
+    }
+
+    /** Adds an entry of the search index without node. */
+    void addMissingNode(String id) {
+        nodes.put(id, null);
     }
 
     boolean contains(String id) {

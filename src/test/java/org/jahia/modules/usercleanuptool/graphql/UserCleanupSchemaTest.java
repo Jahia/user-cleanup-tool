@@ -37,7 +37,7 @@ public class UserCleanupSchemaTest {
         assertEquals("deleteOrphans(ids: [String!]!): [UserCleanupDeletionResult]!", fields(schema.getMutationType()));
         assertEquals("id(): String!\npath(): String\nstatus(): UserCleanupDeletionStatus!",
                 fields(schema.getObjectType("UserCleanupDeletionResult")));
-        assertEquals("entries(): [UserCleanupEntry]!\nhasMore(): Boolean!", fields(schema.getObjectType("UserCleanupPage")));
+        assertEquals("entries(): [UserCleanupEntry]!\nnextOffset(): Int", fields(schema.getObjectType("UserCleanupPage")));
         assertEquals("id(): String!\nname(): String!\nnodeType(): String!\npath(): String!\nreference(): String",
                 fields(schema.getObjectType("UserCleanupEntry")));
         assertEquals("isAvailable(): Boolean!\nkey(): String!\nmountPoint(): String\nstate(): UserCleanupProviderState!\ntype(): UserCleanupProviderType!",

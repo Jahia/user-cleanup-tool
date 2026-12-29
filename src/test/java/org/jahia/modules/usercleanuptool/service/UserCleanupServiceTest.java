@@ -2,6 +2,7 @@ package org.jahia.modules.usercleanuptool.service;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -16,11 +17,13 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import javax.jcr.ItemNotFoundException;
 import javax.jcr.RepositoryException;
@@ -38,6 +41,8 @@ import org.mockito.InOrder;
 public class UserCleanupServiceTest {
 
     private static final Set<String> LDAP = Collections.singleton("/users/providers/ldap");
+
+    private static final int MAX_CHECKED = 200;
 
     private FakeRepository repository;
     private JahiaUserManagerService users;
@@ -60,7 +65,7 @@ public class UserCleanupServiceTest {
         when(users.getUserSplittingRule()).thenReturn(splittingRule);
         caches = mock(LookupCaches.class);
         service = new UserCleanupService(repository.template,
-                new OrphanDetector(users, groups, mock(JahiaSitesService.class), new InternalNodes(repository.template)), providers, caches);
+                new OrphanDetector(users, groups, mock(JahiaSitesService.class), new InternalNodes(repository.template)), providers, caches, MAX_CHECKED);
     }
 
     private static List<String> ids(OrphanPage page) {
@@ -97,24 +102,67 @@ public class UserCleanupServiceTest {
         assertEquals("u:gone", entry.getReference());
     }
 
+    /** The offset is a position among the checked entries, so that a page does not check again those of the pages before. */
     @Test
-    public void readsTheListByPagesAndSaysWhetherAnotherOneFollows() throws Exception {
-        for (int i = 0; i < 50; i++) {
+    public void readsTheListByPagesAndSaysWhereTheNextOneStarts() throws Exception {
+        for (int i = 0; i < 100; i++) {
             repository.ace("gone-" + i, "u:gone-" + i);
             repository.ace("bob-" + i, "u:bob");
         }
 
-        OrphanPage first = service.getOrphans(EntryKind.ACE, 0, 25);
-        OrphanPage second = service.getOrphans(EntryKind.ACE, 25, 25);
-        OrphanPage third = service.getOrphans(EntryKind.ACE, 50, 25);
+        List<String> found = new ArrayList<>();
+        List<Integer> offsets = new ArrayList<>();
+        Integer offset = 0;
+        while (offset != null) {
+            OrphanPage page = service.getOrphans(EntryKind.ACE, offset, 30);
+            assertTrue(page.getEntries().size() <= 30);
+            found.addAll(ids(page));
+            offset = page.getNextOffset();
+            offsets.add(offset);
+        }
 
-        assertEquals(25, first.getEntries().size());
-        assertTrue(first.hasMore());
-        assertEquals("gone-25", ids(second).get(0));
-        assertEquals(25, second.getEntries().size());
-        assertFalse(second.hasMore());
-        assertEquals(Collections.emptyList(), ids(third));
-        assertFalse(third.hasMore());
+        assertEquals(IntStream.range(0, 100).mapToObj(i -> "gone-" + i).collect(Collectors.toList()), found);
+        assertEquals(Arrays.asList(59, 119, 179, null), offsets);
+    }
+
+    @Test
+    public void saysThatTheListEndsWhenTheLastEntryFillsThePage() throws Exception {
+        for (int i = 0; i < 100; i++) {
+            repository.ace("gone-" + i, "u:gone");
+        }
+
+        assertNull(service.getOrphans(EntryKind.ACE, 0, 100).getNextOffset());
+        assertNull(service.getOrphans(EntryKind.ACE, 100, 100).getNextOffset());
+    }
+
+    @Test
+    public void stopsAfterALimitedNumberOfEntriesAndSaysThatTheCheckIsIncomplete() throws Exception {
+        for (int i = 0; i < MAX_CHECKED + 10; i++) {
+            repository.ace("bob-" + i, "u:bob");
+        }
+        repository.ace("gone", "u:gone");
+
+        OrphanPage first = service.getOrphans(EntryKind.ACE, 0, 25);
+
+        assertEquals(Collections.emptyList(), ids(first));
+        assertEquals(Integer.valueOf(MAX_CHECKED), first.getNextOffset());
+        verify(users, times(MAX_CHECKED)).userExists("bob");
+        OrphanPage second = service.getOrphans(EntryKind.ACE, MAX_CHECKED, 25);
+        assertEquals(Collections.singletonList("gone"), ids(second));
+        assertNull(second.getNextOffset());
+    }
+
+    /** A damaged search index gives null for a node that no longer exists. */
+    @Test
+    public void goesOnAfterANodeThatTheIndexCannotGive() throws Exception {
+        repository.ace("gone-1", "u:gone");
+        repository.addMissingNode("ghost");
+        repository.ace("gone-2", "u:gone");
+
+        OrphanPage page = service.getOrphans(EntryKind.ACE, 0, 25);
+
+        assertEquals(Arrays.asList("gone-1", "gone-2"), ids(page));
+        assertNull(page.getNextOffset());
     }
 
     @Test
