@@ -13,3 +13,18 @@ target
 
 # Jahia DX Studio
 repository.xml.generated
+
+# Frontend build
+node_modules
+node
+coverage
+/bom
+src/main/resources/javascript/apps
+**/install-state.gz
+
+# Vite / Module Federation temporary files
+.__*
+
+# Yarn 4: keep only the release binary
+.yarn/*
+!.yarn/releases

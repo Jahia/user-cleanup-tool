@@ -1,13 +1,103 @@
 {
-  "label": {
-    "settings": {
-      "title": "user-removal-tool setting"
+  "label": "User Cleanup",
+  "title": "User Cleanup",
+  "loading": "Loading…",
+  "description": "Find and delete the permissions and the group memberships of users and groups that no longer exist, for example after a user was removed from an LDAP directory. Only the default workspace is checked.",
+  "warningTitle": "Check this list first:",
+  "warning": "every external provider of this server must be in it. A provider can be absent from it, for example when its module was uninstalled, and its users and groups then look missing below.",
+  "blockedTitle": "An external provider is unavailable.",
+  "blocked": "Its users and groups would look missing, so this page lists and deletes nothing until every provider is available again.",
+  "providers": {
+    "title": "External user and group providers",
+    "none": "No external provider is registered or mounted on this server.",
+    "key": "Provider",
+    "type": "Provides",
+    "types": {
+      "USER": "Users",
+      "GROUP": "Groups",
+      "USER_OR_GROUP": "Users or groups"
     },
-    "action": {
-      "title": "user-removal-tool - How to extend the ui ?"
+    "mountPoint": "Path",
+    "noMountPoint": "None",
+    "status": "Status",
+    "states": {
+      "AVAILABLE": "Available",
+      "NOT_MOUNTED": "Unavailable: registered, but not mounted",
+      "NOT_AVAILABLE": "Unavailable: it does not answer",
+      "NO_ENTRY": "Unavailable: it gives no user or group",
+      "CONFIGURATION_WITHOUT_PROVIDER": "Unavailable: this LDAP configuration has no running provider. Start the LDAP module or correct the configuration. Remove the configuration only if the directory no longer exists.",
+      "MODULE_STOPPED": "Unavailable: this module is stopped, and a provider that this server used is not running. Start the module. Uninstall it only if its users no longer exist."
     },
-    "appsAccordion": {
-      "title": "user-removal-tool"
+    "checkAgain": "Check again",
+    "checking": "Checking the external providers…"
+  },
+  "orphans": {
+    "ACE": {
+      "title": "Permissions of missing users and groups",
+      "description": "Access control entries (jnt:ace) whose user (u:) or group (g:) no longer exists.",
+      "name": "User or group",
+      "empty": "No permission refers to a missing user or group.",
+      "pages": "Pages of the permissions"
+    },
+    "MEMBER": {
+      "title": "Group memberships of missing users and groups",
+      "description": "Group members (jnt:member) that refer to a user or a group that no longer exists.",
+      "name": "Member",
+      "empty": "No group has a missing member.",
+      "pages": "Pages of the group memberships"
+    },
+    "path": "Path",
+    "nodeType": "Node type",
+    "selectAll": "Select every entry of this page",
+    "select": "Select {{path}}",
+    "delete": "Delete the selected entries ({{count}})",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {{page}}",
+    "blocked": "The entries are not listed while an external provider is unavailable or cannot be checked.",
+    "emptyPage": "No entry of a missing user or group in this part of the repository.",
+    "incomplete": "The check is not complete: {{checked}} entries checked so far. Select Next to go on."
+  },
+  "confirm": {
+    "title": "Delete the selected entries?",
+    "ACE": {
+      "one": "{{count}} permission will be deleted. You cannot undo this.",
+      "other": "{{count}} permissions will be deleted. You cannot undo this."
+    },
+    "MEMBER": {
+      "one": "{{count}} group membership will be deleted. You cannot undo this.",
+      "other": "{{count}} group memberships will be deleted. You cannot undo this."
+    },
+    "providers": "Make sure that every external provider of this server is in the list: the users of an absent one would lose these entries.",
+    "cancel": "Cancel",
+    "delete": {
+      "one": "Delete {{count}} entry",
+      "other": "Delete {{count}} entries"
     }
+  },
+  "result": {
+    "deleted": {
+      "one": "{{count}} entry deleted.",
+      "other": "{{count}} entries deleted."
+    },
+    "refused": {
+      "one": "{{count}} entry was not deleted:",
+      "other": "{{count}} entries were not deleted:"
+    }
+  },
+  "refusal": {
+    "NOT_FOUND": "This entry no longer exists.",
+    "WRONG_TYPE": "This node is not a permission or a group membership.",
+    "NOT_ORPHAN": "Its user or group exists, or could not be checked.",
+    "PROVIDER_UNAVAILABLE": "An external provider is unavailable.",
+    "FAILED": "The deletion failed. Look at the server log."
+  },
+  "error": {
+    "LOAD_FAILED": "The data could not be loaded. Reload the page, or look at the server log.",
+    "DELETE_FAILED": "The deletion failed. Look at the server log.",
+    "PROVIDER_UNAVAILABLE": "An external provider is unavailable, so the missing users cannot be listed. The list of the providers shows its status.",
+    "INVALID_PAGE": "This page of the list does not exist. Reload the page.",
+    "INVALID_SELECTION": "The selection is empty or too large.",
+    "READ_FAILED": "The repository could not be read. Look at the server log."
   }
 }
