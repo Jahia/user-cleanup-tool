@@ -4,6 +4,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -16,6 +17,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import javax.jcr.ItemNotFoundException;
+import javax.jcr.PathNotFoundException;
 import javax.jcr.RepositoryException;
 
 import org.jahia.services.content.JCRCallback;
@@ -36,6 +38,7 @@ final class FakeRepository {
 
     final JCRTemplate template = mock(JCRTemplate.class);
     final JCRSessionWrapper session = mock(JCRSessionWrapper.class);
+    final JCRSessionWrapper liveSession = mock(JCRSessionWrapper.class);
     private final Map<String, JCRNodeWrapper> nodes = new LinkedHashMap<>();
     private final JCRSiteNode site = mock(JCRSiteNode.class);
 
@@ -49,6 +52,14 @@ final class FakeRepository {
             }
             return node;
         });
+        when(template.doExecuteWithSystemSessionAsUser(isNull(), eq("default"), isNull(), any()))
+                .thenAnswer(call -> call.<JCRCallback<?>>getArgument(3).doInJCR(session));
+        when(template.doExecuteWithSystemSessionAsUser(isNull(), eq("live"), isNull(), any()))
+                .thenAnswer(call -> call.<JCRCallback<?>>getArgument(3).doInJCR(liveSession));
+        for (JCRSessionWrapper each : new JCRSessionWrapper[] {session, liveSession}) {
+            when(each.getNode(anyString())).thenThrow(new PathNotFoundException());
+        }
+        when(liveSession.getNodeByIdentifier(anyString())).thenThrow(new ItemNotFoundException());
         QueryManagerWrapper queryManager = mock(QueryManagerWrapper.class);
         JCRWorkspaceWrapper workspace = mock(JCRWorkspaceWrapper.class);
         when(session.getWorkspace()).thenReturn(workspace);

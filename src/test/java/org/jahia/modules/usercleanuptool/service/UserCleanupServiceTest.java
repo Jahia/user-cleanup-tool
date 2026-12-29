@@ -5,7 +5,11 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -15,24 +19,31 @@ import static org.mockito.Mockito.when;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
+import javax.jcr.ItemNotFoundException;
 import javax.jcr.RepositoryException;
 
 import org.jahia.modules.usercleanuptool.service.DeletionResult.Status;
 import org.jahia.services.content.JCRNodeWrapper;
+import org.jahia.services.sites.JahiaSitesService;
 import org.jahia.services.usermanager.JahiaGroupManagerService;
 import org.jahia.services.usermanager.JahiaUserManagerService;
+import org.jahia.services.usermanager.JahiaUserSplittingRule;
 import org.junit.Before;
 import org.junit.Test;
+import org.mockito.InOrder;
 
 public class UserCleanupServiceTest {
+
+    private static final Set<String> LDAP = Collections.singleton("/users/providers/ldap");
 
     private FakeRepository repository;
     private JahiaUserManagerService users;
     private JahiaGroupManagerService groups;
     private ExternalProviderRegistry providers;
-    private Runnable cacheFlush;
+    private LookupCaches caches;
     private UserCleanupService service;
 
     @Before
@@ -43,8 +54,13 @@ public class UserCleanupServiceTest {
         when(users.userExists("bob")).thenReturn(true);
         groups = mock(JahiaGroupManagerService.class);
         providers = mock(ExternalProviderRegistry.class);
-        cacheFlush = mock(Runnable.class);
-        service = new UserCleanupService(repository.template, new OrphanDetector(users, groups), providers, cacheFlush);
+        when(providers.checkAll()).thenReturn(LDAP);
+        JahiaUserSplittingRule splittingRule = mock(JahiaUserSplittingRule.class);
+        when(splittingRule.getRelativePathForUsername(anyString())).thenAnswer(call -> "/aa/bb/cc/" + call.getArgument(0));
+        when(users.getUserSplittingRule()).thenReturn(splittingRule);
+        caches = mock(LookupCaches.class);
+        service = new UserCleanupService(repository.template,
+                new OrphanDetector(users, groups, mock(JahiaSitesService.class), new InternalNodes(repository.template)), providers, caches);
     }
 
     private static List<String> ids(OrphanPage page) {
@@ -110,10 +126,39 @@ public class UserCleanupServiceTest {
     }
 
     @Test
-    public void flushesTheCachesBeforeItReadsTheList() throws Exception {
+    public void listsNothingWhenAProviderFailsDuringTheReading() throws Exception {
+        repository.ace("ldap-user", "u:ldap-user");
+        repository.member("ldap-member", "ldap-user-id");
+        doThrow(new ProviderUnavailableException()).when(providers).checkStill(LDAP);
+
+        assertThrows(ProviderUnavailableException.class, () -> service.getOrphans(EntryKind.ACE, 0, 25));
+        assertThrows(ProviderUnavailableException.class, () -> service.getOrphans(EntryKind.MEMBER, 0, 25));
+    }
+
+    /** A failed lookup is kept as "missing" in a cache for ten minutes, longer than the failure itself. */
+    @Test
+    public void listsOnlyWhatIsMissingTwice() throws Exception {
+        repository.ace("ldap-user", "u:ldap-user");
+        repository.ace("gone", "u:gone");
+        when(users.userExists("ldap-user")).thenReturn(false, true);
+
+        assertEquals(Collections.singletonList("gone"), ids(service.getOrphans(EntryKind.ACE, 0, 25)));
+    }
+
+    @Test
+    public void forgetsTheMissingUsersBeforeEachOfTheTwoLookups() throws Exception {
+        repository.ace("gone", "u:gone");
+
         service.getOrphans(EntryKind.ACE, 0, 25);
 
-        verify(cacheFlush).run();
+        InOrder order = inOrder(providers, caches, users);
+        order.verify(providers).checkAll();
+        order.verify(caches).forgetMissing(true);
+        order.verify(users).userExists("gone");
+        order.verify(caches).forgetMissing(true);
+        order.verify(users).userExists("gone");
+        order.verify(providers).checkStill(LDAP);
+        order.verifyNoMoreInteractions();
     }
 
     // Deletion
@@ -130,7 +175,6 @@ public class UserCleanupServiceTest {
         assertFalse(repository.contains("member-gone"));
         assertTrue(repository.contains("ace-other"));
         verify(repository.session, times(2)).save();
-        verify(cacheFlush, times(2)).run();
     }
 
     @Test
@@ -178,6 +222,68 @@ public class UserCleanupServiceTest {
         assertTrue(repository.contains("ldap-user"));
     }
 
+    /** The first lookup fails for a user and for a member of the directory, which answers again right after it. */
+    @Test
+    public void deletesOnlyWhatIsMissingTwice() throws Exception {
+        repository.ace("ldap-user", "u:ldap-user");
+        repository.ace("ldap-group", "g:ldap-group");
+        repository.member("ldap-member", "ldap-user-id");
+        repository.ace("gone", "u:gone");
+        when(users.userExists("ldap-user")).thenReturn(false, true);
+        when(groups.groupExists(null, "ldap-group")).thenReturn(false, true);
+        doThrow(new ItemNotFoundException("ldap-user-id")).doReturn(mock(JCRNodeWrapper.class))
+                .when(repository.session).getNodeByIdentifier("ldap-user-id");
+
+        assertEquals(Arrays.asList("ldap-user NOT_ORPHAN", "ldap-group NOT_ORPHAN", "ldap-member NOT_ORPHAN", "gone DELETED"),
+                delete("ldap-user", "ldap-group", "ldap-member", "gone"));
+        assertTrue(repository.contains("ldap-user") && repository.contains("ldap-group") && repository.contains("ldap-member"));
+    }
+
+    /**
+     * The session keeps only the first error of its providers, the "not found" of the default one. So the failure of the
+     * directory is invisible in the answer for a member, and only the check of the providers can stop the deletion.
+     */
+    @Test
+    public void keepsAMemberWhenTheDirectoryFailsBehindANotFoundError() throws Exception {
+        repository.member("ldap-member", "ldap-user-id");
+        doThrow(new ItemNotFoundException("ldap-user-id")).when(repository.session).getNodeByIdentifier("ldap-user-id");
+        doThrow(new ProviderUnavailableException()).when(providers).checkStill(LDAP);
+
+        assertEquals(Collections.singletonList("ldap-member PROVIDER_UNAVAILABLE"), delete("ldap-member"));
+        assertTrue(repository.contains("ldap-member"));
+        verify(repository.session, never()).save();
+    }
+
+    @Test
+    public void checksTheProvidersOnceForTheWholeBatchAroundTheSecondLookup() throws Exception {
+        repository.ace("a", "u:gone");
+        repository.ace("b", "u:gone");
+        repository.ace("bob", "u:bob");
+
+        delete("a", "b", "bob");
+
+        InOrder order = inOrder(providers, caches, repository.session);
+        order.verify(providers).checkAll();
+        order.verify(caches).forgetMissing(true);
+        order.verify(providers).checkStill(LDAP);
+        order.verify(repository.session, times(2)).save();
+        verify(providers, times(1)).checkAll();
+        verify(providers, times(1)).checkStill(any());
+        verify(caches, times(1)).forgetMissing(anyBoolean());
+    }
+
+    @Test
+    public void refusesAnEntryThatChangedAfterTheCheck() throws Exception {
+        JCRNodeWrapper ace = repository.ace("ace", "u:gone");
+        doAnswer(call -> {
+            FakeRepository.property(ace, "j:principal", "u:bob");
+            return null;
+        }).when(providers).checkStill(LDAP);
+
+        assertEquals(Collections.singletonList("ace NOT_ORPHAN"), delete("ace"));
+        assertTrue(repository.contains("ace"));
+    }
+
     @Test
     public void reportsAnUnknownEntryAndHandlesARepeatedOneOnce() throws Exception {
         repository.ace("gone", "u:gone");
@@ -196,13 +302,14 @@ public class UserCleanupServiceTest {
         assertEquals(Arrays.asList("locked FAILED", "broken FAILED", "gone DELETED"), delete("locked", "broken", "gone"));
     }
 
+    /** Two sessions for the two lookups, whose nodes must not come from each other, then one for each deletion. */
     @Test
-    public void usesASessionForEachEntry() throws Exception {
+    public void usesASessionForEachLookupAndForEachDeletion() throws Exception {
         repository.ace("a", "u:gone");
         repository.ace("b", "u:gone");
 
         delete("a", "b");
 
-        verify(repository.template, times(2)).doExecuteWithSystemSession(any());
+        verify(repository.template, times(4)).doExecuteWithSystemSession(any());
     }
 }
