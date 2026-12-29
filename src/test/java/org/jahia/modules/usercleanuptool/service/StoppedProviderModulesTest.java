@@ -93,7 +93,8 @@ public class StoppedProviderModulesTest {
         final StoppedProviderModules modules = new StoppedProviderModules(() -> bundles.toArray(new Bundle[0]), () -> {
             throw new IllegalStateException("unreadable");
         });
+        final Set<String> noKeys = Collections.emptySet();
 
-        assertThrows(IllegalStateException.class, () -> modules.find(Collections.emptySet()));
+        assertThrows(IllegalStateException.class, () -> modules.find(noKeys));
     }
 }
