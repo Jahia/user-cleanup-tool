@@ -1,0 +1,11 @@
+query ($path: String!) {
+    jcr {
+        nodeByPath(path: $path) {
+            descendants(typesFilter: {types: ["jnt:member"]}) {
+                nodes {
+                    uuid
+                }
+            }
+        }
+    }
+}
