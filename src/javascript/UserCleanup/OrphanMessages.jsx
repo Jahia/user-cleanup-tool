@@ -11,11 +11,11 @@ export const OrphanMessages = ({isLoading, isChecking, results, error, failure})
     const refused = results.filter(({status}) => status !== 'DELETED');
     return (
         <>
-            <div role="status" aria-live="polite" aria-atomic="true" className={styles.uct_message}>
-                {deleted > 0 && <div className={`${styles.uct_alert} ${styles['uct_alert--success']}`}>{t(countKey('result.deleted', deleted), {count: deleted})}</div>}
+            <output aria-live="polite" aria-atomic="true" className={styles.uct_message}>
+                {deleted > 0 && <span className={`${styles.uct_alert} ${styles['uct_alert--success']}`}>{t(countKey('result.deleted', deleted), {count: deleted})}</span>}
                 {isLoading && <span className={styles.uct_srOnly}>{t('loading')}</span>}
-                {isChecking && <Typography>{t('providers.checking')}</Typography>}
-            </div>
+                {isChecking && <Typography component="span">{t('providers.checking')}</Typography>}
+            </output>
             <div role="alert" aria-live="assertive" aria-atomic="true" className={styles.uct_message}>
                 {error && <div className={`${styles.uct_alert} ${styles['uct_alert--error']}`}>{t(errorKey(error, 'error.LOAD_FAILED'))}</div>}
                 {failure && <div className={`${styles.uct_alert} ${styles['uct_alert--error']}`}>{t(errorKey(failure, 'error.DELETE_FAILED'))}</div>}

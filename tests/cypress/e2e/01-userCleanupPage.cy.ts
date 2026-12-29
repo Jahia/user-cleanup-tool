@@ -60,7 +60,7 @@ describe('User Cleanup - administration page', () => {
         cy.get('[data-testid="uct-confirm"]').should('contain', 'Delete 1 entry');
         cy.get('[data-testid="uct-confirm"]').click();
 
-        list('ACE').find('[role="status"]').should('contain', '1 entry deleted.');
+        list('ACE').find('output').should('contain', '1 entry deleted.');
         list('ACE').contains('td', `u:${missingUser(1)}`).should('not.exist');
         row('ACE', `u:${missingUser(2)}`).should('exist');
         getOrphans('ACE', FOLDER_PATH).then(entries => {
@@ -79,7 +79,7 @@ describe('User Cleanup - administration page', () => {
         openConfirmation('MEMBER').should('contain', '2 group memberships will be deleted');
         cy.get('[data-testid="uct-confirm"]').click();
 
-        list('MEMBER').find('[role="status"]').should('contain', '2 entries deleted.');
+        list('MEMBER').find('output').should('contain', '2 entries deleted.');
         getOrphans('MEMBER', GROUP_PATH).should('have.length', 0);
         cy.apollo({queryFile: 'graphql/membersOf.graphql', variables: {path: GROUP_PATH}, fetchPolicy: 'network-only'})
             .its('data.jcr.nodeByPath.descendants.nodes')

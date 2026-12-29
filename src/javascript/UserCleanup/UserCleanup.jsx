@@ -60,8 +60,8 @@ export const UserCleanupAdmin = () => {
                     <strong>{t('warningTitle')}</strong> {t('warning')}
                 </div>
                 {loading && !providers && (
-                    <div className={styles.uct_loading} role="status">
-                        <span className={styles.uct_srOnly}>{t('loading')}</span>
+                    <div className={styles.uct_loading}>
+                        <output className={styles.uct_srOnly}>{t('loading')}</output>
                         <Loader size="big"/>
                     </div>
                 )}

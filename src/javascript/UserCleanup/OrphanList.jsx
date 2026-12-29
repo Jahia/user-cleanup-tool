@@ -101,7 +101,7 @@ export const OrphanList = ({kind, isBlocked, checkProviders}) => {
 
     return (
         <Paper className={styles.uct_card} data-testid={`uct-list-${kind}`}>
-            <div ref={section} tabIndex={-1} role="region" aria-labelledby={titleId} className={styles.uct_section}>
+            <section ref={section} tabIndex={-1} aria-labelledby={titleId} className={styles.uct_section}>
                 <Typography component="h2" variant="subheading" weight="bold" id={titleId} className={styles.uct_sectionTitle}>
                     {t(`orphans.${kind}.title`)}
                 </Typography>
@@ -146,7 +146,7 @@ export const OrphanList = ({kind, isBlocked, checkProviders}) => {
                         />
                     </div>
                 )}
-            </div>
+            </section>
             <ConfirmDialog isOpen={isConfirming && !isBlocked} kind={kind} count={selected.length} onCancel={() => setConfirming(false)} onConfirm={deleteSelected}/>
         </Paper>
     );

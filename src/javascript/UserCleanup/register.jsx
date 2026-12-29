@@ -2,7 +2,7 @@ import {registry} from '@jahia/ui-extender';
 import {Group} from '@jahia/moonstone';
 import {UserCleanupAdmin} from './UserCleanup';
 
-export default () => {
+export default function register() {
     registry.add('adminRoute', 'userCleanupTool', {
         targets: ['administration-server-usersAndRoles:30'],
         requiredPermission: 'admin',
@@ -11,4 +11,4 @@ export default () => {
         isSelectable: true,
         render: () => <UserCleanupAdmin/>
     });
-};
+}
