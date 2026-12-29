@@ -1,0 +1,40 @@
+import PropTypes from 'prop-types';
+import {useTranslation} from 'react-i18next';
+import {Table, TableBody, TableBodyCell, TableHead, TableHeadCell, TableRow} from '@jahia/moonstone';
+import styles from './UserCleanup.module.scss';
+
+export const ProvidersTable = ({providers, labelledBy}) => {
+    const {t} = useTranslation('user-cleanup-tool');
+    return (
+        <Table aria-labelledby={labelledBy}>
+            <TableHead>
+                <TableRow>
+                    <TableHeadCell scope="col">{t('providers.key')}</TableHeadCell>
+                    <TableHeadCell scope="col">{t('providers.type')}</TableHeadCell>
+                    <TableHeadCell scope="col">{t('providers.mountPoint')}</TableHeadCell>
+                    <TableHeadCell scope="col">{t('providers.status')}</TableHeadCell>
+                </TableRow>
+            </TableHead>
+            <TableBody>
+                {providers.map(({type, key, mountPoint, isAvailable}) => (
+                    <TableRow key={`${type}-${key}-${mountPoint}`}>
+                        <TableBodyCell className={styles.uct_breakable}>{key}</TableBodyCell>
+                        <TableBodyCell>{t(`providers.types.${type}`)}</TableBodyCell>
+                        <TableBodyCell className={styles.uct_breakable}>{mountPoint}</TableBodyCell>
+                        <TableBodyCell>{t(isAvailable ? 'providers.available' : 'providers.unavailable')}</TableBodyCell>
+                    </TableRow>
+                ))}
+            </TableBody>
+        </Table>
+    );
+};
+
+ProvidersTable.propTypes = {
+    providers: PropTypes.arrayOf(PropTypes.shape({
+        type: PropTypes.string.isRequired,
+        key: PropTypes.string.isRequired,
+        mountPoint: PropTypes.string,
+        isAvailable: PropTypes.bool.isRequired
+    })).isRequired,
+    labelledBy: PropTypes.string.isRequired
+};

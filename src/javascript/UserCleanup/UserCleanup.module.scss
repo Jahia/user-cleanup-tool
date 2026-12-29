@@ -1,0 +1,125 @@
+/* The wrapper of LayoutContent wraps its flex column, so the content takes the width of the page. */
+.uct_layout {
+    flex-wrap: nowrap;
+    width: 100%;
+}
+
+/* The white card that holds the content of the page, on the grey background of the administration. */
+.uct_card {
+    box-sizing: border-box;
+    width: 100%;
+}
+
+.uct_srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+}
+
+.uct_loading {
+    display: flex;
+    justify-content: center;
+    padding: 3rem;
+}
+
+.uct_description {
+    margin-bottom: var(--moon-spacing-medium);
+}
+
+.uct_message {
+    width: 100%;
+}
+
+.uct_alert {
+    box-sizing: border-box;
+    width: 100%;
+    margin-bottom: var(--moon-spacing-medium);
+    padding: 10px 14px;
+    border: 1px solid;
+    border-radius: 4px;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+
+    /* Text on its background: 7.4:1, 7.5:1 and 8.5:1 */
+    &--success {
+        border-color: #388e3c;
+        background-color: #e8f5e9;
+        color: #1b5e20;
+    }
+
+    &--error {
+        border-color: #c62828;
+        background-color: #fdecea;
+        color: #8e1c1c;
+    }
+
+    &--warning {
+        border-color: #b26a00;
+        background-color: #fff8e1;
+        color: #5f3a00;
+    }
+}
+
+/* The whole cell can be clicked: a target of 44 pixels. */
+.uct_checkboxLabel {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    cursor: pointer;
+}
+
+.uct_checkbox {
+    position: static;
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    margin: 0;
+
+    &:focus-visible {
+        outline: 2px solid #0077cc;
+        outline-offset: 2px;
+    }
+}
+
+.uct_sectionTitle {
+    margin-bottom: var(--moon-spacing-small);
+}
+
+.uct_breakable {
+    overflow-wrap: anywhere;
+}
+
+.uct_dialogFooter {
+    gap: var(--moon-spacing-small);
+}
+
+.uct_section {
+    width: 100%;
+}
+
+.uct_refusals {
+    margin: var(--moon-spacing-small) 0 0;
+    padding-left: 20px;
+}
+
+.uct_actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--moon-spacing-medium);
+    margin-top: var(--moon-spacing-medium);
+}
+
+.uct_pages {
+    display: flex;
+    align-items: center;
+    gap: var(--moon-spacing-medium);
+}

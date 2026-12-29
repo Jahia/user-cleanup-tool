@@ -1,0 +1,81 @@
+{
+  "label": "Benutzerbereinigung",
+  "title": "Benutzerbereinigung",
+  "loading": "Wird geladen…",
+  "description": "Findet und löscht die Berechtigungen und Gruppenmitgliedschaften von Benutzern und Gruppen, die nicht mehr existieren, zum Beispiel nachdem ein Benutzer aus einem LDAP-Verzeichnis entfernt wurde. Nur der Arbeitsbereich „default“ wird geprüft.",
+  "warningTitle": "Prüfen Sie zuerst diese Liste:",
+  "warning": "Alle externen Anbieter dieses Servers müssen darin stehen. Ein gestoppter Anbieter erscheint nicht, und seine Benutzer und Gruppen wirken dann unten wie nicht vorhanden.",
+  "blockedTitle": "Ein externer Anbieter ist nicht verfügbar.",
+  "blocked": "Seine Benutzer und Gruppen würden wie nicht vorhanden wirken. Diese Seite listet und löscht deshalb nichts, bis alle Anbieter wieder verfügbar sind.",
+  "providers": {
+    "title": "Externe Benutzer- und Gruppenanbieter",
+    "none": "Auf diesem Server ist kein externer Anbieter gestartet.",
+    "key": "Anbieter",
+    "type": "Liefert",
+    "types": {
+      "USER": "Benutzer",
+      "GROUP": "Gruppen"
+    },
+    "mountPoint": "Pfad",
+    "status": "Status",
+    "available": "Verfügbar",
+    "unavailable": "Nicht verfügbar",
+    "checkAgain": "Erneut prüfen"
+  },
+  "orphans": {
+    "ACE": {
+      "title": "Berechtigungen nicht vorhandener Benutzer und Gruppen",
+      "description": "Zugriffssteuerungseinträge (jnt:ace), deren Benutzer (u:) oder Gruppe (g:) nicht mehr existiert.",
+      "name": "Benutzer oder Gruppe",
+      "empty": "Keine Berechtigung verweist auf einen nicht vorhandenen Benutzer oder eine nicht vorhandene Gruppe.",
+      "pages": "Seiten der Berechtigungen"
+    },
+    "MEMBER": {
+      "title": "Gruppenmitgliedschaften nicht vorhandener Benutzer und Gruppen",
+      "description": "Gruppenmitglieder (jnt:member), die auf einen Benutzer oder eine Gruppe verweisen, die nicht mehr existieren.",
+      "name": "Mitglied",
+      "empty": "Keine Gruppe hat ein nicht vorhandenes Mitglied.",
+      "pages": "Seiten der Gruppenmitgliedschaften"
+    },
+    "path": "Pfad",
+    "nodeType": "Knotentyp",
+    "selectAll": "Alle Einträge dieser Seite auswählen",
+    "select": "{{path}} auswählen",
+    "delete": "Ausgewählte Einträge löschen ({{count}})",
+    "previous": "Zurück",
+    "next": "Weiter",
+    "page": "Seite {{page}}"
+  },
+  "confirm": {
+    "title": "Ausgewählte Einträge löschen?",
+    "ACE_one": "{{count}} Berechtigung wird gelöscht. Dies kann nicht rückgängig gemacht werden.",
+    "ACE_other": "{{count}} Berechtigungen werden gelöscht. Dies kann nicht rückgängig gemacht werden.",
+    "MEMBER_one": "{{count}} Gruppenmitgliedschaft wird gelöscht. Dies kann nicht rückgängig gemacht werden.",
+    "MEMBER_other": "{{count}} Gruppenmitgliedschaften werden gelöscht. Dies kann nicht rückgängig gemacht werden.",
+    "providers": "Stellen Sie sicher, dass kein externer Anbieter gestoppt ist: Seine Benutzer würden diese Einträge verlieren.",
+    "cancel": "Abbrechen",
+    "delete_one": "{{count}} Eintrag löschen",
+    "delete_other": "{{count}} Einträge löschen"
+  },
+  "result": {
+    "deleted_one": "{{count}} Eintrag gelöscht.",
+    "deleted_other": "{{count}} Einträge gelöscht.",
+    "refused_one": "{{count}} Eintrag wurde nicht gelöscht:",
+    "refused_other": "{{count}} Einträge wurden nicht gelöscht:"
+  },
+  "refusal": {
+    "NOT_FOUND": "Dieser Eintrag existiert nicht mehr.",
+    "WRONG_TYPE": "Dieser Knoten ist weder eine Berechtigung noch eine Gruppenmitgliedschaft.",
+    "NOT_ORPHAN": "Sein Benutzer oder seine Gruppe existiert oder konnte nicht geprüft werden.",
+    "PROVIDER_UNAVAILABLE": "Ein externer Anbieter ist nicht verfügbar.",
+    "FAILED": "Das Löschen ist fehlgeschlagen. Prüfen Sie das Serverprotokoll."
+  },
+  "error": {
+    "LOAD_FAILED": "Die Daten konnten nicht geladen werden. Laden Sie die Seite neu oder prüfen Sie das Serverprotokoll.",
+    "DELETE_FAILED": "Das Löschen ist fehlgeschlagen. Prüfen Sie das Serverprotokoll.",
+    "PROVIDER_UNAVAILABLE": "Ein externer Anbieter ist nicht verfügbar, daher können die nicht vorhandenen Benutzer nicht aufgelistet werden. Laden Sie die Seite neu, um zu sehen, welcher.",
+    "INVALID_PAGE": "Diese Seite der Liste existiert nicht. Laden Sie die Seite neu.",
+    "INVALID_SELECTION": "Die Auswahl ist leer oder zu groß.",
+    "READ_FAILED": "Das Repository konnte nicht gelesen werden. Prüfen Sie das Serverprotokoll."
+  }
+}

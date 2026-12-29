@@ -1,0 +1,81 @@
+{
+  "label": "Nettoyage des utilisateurs",
+  "title": "Nettoyage des utilisateurs",
+  "loading": "Chargement…",
+  "description": "Recherche et supprime les permissions et les appartenances aux groupes des utilisateurs et des groupes qui n'existent plus, par exemple après la suppression d'un utilisateur dans un annuaire LDAP. Seul l'espace de travail « default » est vérifié.",
+  "warningTitle": "Vérifiez d'abord cette liste :",
+  "warning": "tous les fournisseurs externes de ce serveur doivent y figurer. Un fournisseur arrêté n'apparaît pas, et ses utilisateurs et ses groupes semblent alors manquants ci-dessous.",
+  "blockedTitle": "Un fournisseur externe est indisponible.",
+  "blocked": "Ses utilisateurs et ses groupes sembleraient manquants. Cette page ne liste et ne supprime donc rien tant que tous les fournisseurs ne sont pas de nouveau disponibles.",
+  "providers": {
+    "title": "Fournisseurs externes d'utilisateurs et de groupes",
+    "none": "Aucun fournisseur externe n'est démarré sur ce serveur.",
+    "key": "Fournisseur",
+    "type": "Fournit",
+    "types": {
+      "USER": "Utilisateurs",
+      "GROUP": "Groupes"
+    },
+    "mountPoint": "Chemin",
+    "status": "État",
+    "available": "Disponible",
+    "unavailable": "Indisponible",
+    "checkAgain": "Vérifier à nouveau"
+  },
+  "orphans": {
+    "ACE": {
+      "title": "Permissions d'utilisateurs et de groupes manquants",
+      "description": "Entrées de contrôle d'accès (jnt:ace) dont l'utilisateur (u:) ou le groupe (g:) n'existe plus.",
+      "name": "Utilisateur ou groupe",
+      "empty": "Aucune permission ne concerne un utilisateur ou un groupe manquant.",
+      "pages": "Pages des permissions"
+    },
+    "MEMBER": {
+      "title": "Appartenances aux groupes d'utilisateurs et de groupes manquants",
+      "description": "Membres de groupes (jnt:member) qui désignent un utilisateur ou un groupe qui n'existe plus.",
+      "name": "Membre",
+      "empty": "Aucun groupe n'a de membre manquant.",
+      "pages": "Pages des appartenances aux groupes"
+    },
+    "path": "Chemin",
+    "nodeType": "Type de nœud",
+    "selectAll": "Sélectionner toutes les entrées de cette page",
+    "select": "Sélectionner {{path}}",
+    "delete": "Supprimer les entrées sélectionnées ({{count}})",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "page": "Page {{page}}"
+  },
+  "confirm": {
+    "title": "Supprimer les entrées sélectionnées ?",
+    "ACE_one": "{{count}} permission sera supprimée. Cette action est irréversible.",
+    "ACE_other": "{{count}} permissions seront supprimées. Cette action est irréversible.",
+    "MEMBER_one": "{{count}} appartenance à un groupe sera supprimée. Cette action est irréversible.",
+    "MEMBER_other": "{{count}} appartenances à des groupes seront supprimées. Cette action est irréversible.",
+    "providers": "Assurez-vous qu'aucun fournisseur externe n'est arrêté : ses utilisateurs perdraient ces entrées.",
+    "cancel": "Annuler",
+    "delete_one": "Supprimer {{count}} entrée",
+    "delete_other": "Supprimer {{count}} entrées"
+  },
+  "result": {
+    "deleted_one": "{{count}} entrée supprimée.",
+    "deleted_other": "{{count}} entrées supprimées.",
+    "refused_one": "{{count}} entrée n'a pas été supprimée :",
+    "refused_other": "{{count}} entrées n'ont pas été supprimées :"
+  },
+  "refusal": {
+    "NOT_FOUND": "Cette entrée n'existe plus.",
+    "WRONG_TYPE": "Ce nœud n'est ni une permission ni une appartenance à un groupe.",
+    "NOT_ORPHAN": "Son utilisateur ou son groupe existe, ou n'a pas pu être vérifié.",
+    "PROVIDER_UNAVAILABLE": "Un fournisseur externe est indisponible.",
+    "FAILED": "La suppression a échoué. Consultez le journal du serveur."
+  },
+  "error": {
+    "LOAD_FAILED": "Impossible de charger les données. Rechargez la page ou consultez le journal du serveur.",
+    "DELETE_FAILED": "La suppression a échoué. Consultez le journal du serveur.",
+    "PROVIDER_UNAVAILABLE": "Un fournisseur externe est indisponible : impossible de lister les utilisateurs manquants. Rechargez la page pour voir lequel.",
+    "INVALID_PAGE": "Cette page de la liste n'existe pas. Rechargez la page.",
+    "INVALID_SELECTION": "La sélection est vide ou trop grande.",
+    "READ_FAILED": "Impossible de lire le référentiel. Consultez le journal du serveur."
+  }
+}
