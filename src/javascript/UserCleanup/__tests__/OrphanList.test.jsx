@@ -80,7 +80,7 @@ describe('OrphanList', () => {
         await openConfirmation();
 
         const dialog = screen.getByRole('dialog');
-        expect(dialog).toHaveAccessibleDescription('confirm.ACE {count=2} confirm.providers');
+        expect(dialog).toHaveAccessibleDescription('confirm.ACE.other {count=2} confirm.providers');
         expect(within(dialog).getByRole('button', {name: 'confirm.cancel'})).toHaveFocus();
         expect(within(dialog).getByTestId('uct-confirm')).toHaveAttribute('data-color', 'danger');
         expect(deleteOrphans).not.toHaveBeenCalled();
@@ -110,7 +110,7 @@ describe('OrphanList', () => {
         await openConfirmation();
         confirm();
 
-        await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('result.deleted {count=1}'));
+        await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('result.deleted.one {count=1}'));
         expect(deleteOrphans).toHaveBeenCalledExactlyOnceWith({variables: {ids: ['b']}});
         expect(refetch).toHaveBeenCalledOnce();
         expect(screen.getByRole('alert')).toBeEmptyDOMElement();
@@ -141,10 +141,10 @@ describe('OrphanList', () => {
         await openConfirmation();
         confirm();
 
-        await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('result.refused {count=3}'));
+        await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('result.refused.other {count=3}'));
         expect(screen.getAllByRole('listitem').map(item => item.textContent)).toEqual(
             ['/path/b refusal.NOT_ORPHAN', 'c refusal.NOT_FOUND', '/path/d refusal.FAILED']);
-        expect(screen.getByRole('status')).toHaveTextContent('result.deleted {count=1}');
+        expect(screen.getByRole('status')).toHaveTextContent('result.deleted.one {count=1}');
     });
 
     it.each([['INVALID_SELECTION', 'error.INVALID_SELECTION'], [undefined, 'error.DELETE_FAILED']])('shows the failure %s of a deletion, and no success', async (code, key) => {
@@ -216,7 +216,7 @@ describe('OrphanList', () => {
         await openConfirmation();
         await act(async () => confirm());
 
-        expect(screen.getByRole('status')).toHaveTextContent('result.deleted {count=1}');
+        expect(screen.getByRole('status')).toHaveTextContent('result.deleted.one {count=1}');
         fireEvent.click(screen.getByTestId('uct-previous-ACE'));
         expect(checkbox('a')).toBeInTheDocument();
     });
@@ -269,7 +269,7 @@ describe('OrphanList', () => {
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
         expect(screen.queryByRole('table')).not.toBeInTheDocument();
         expect(screen.getByText('orphans.blocked')).toBeInTheDocument();
-        expect(screen.getByRole('status')).toHaveTextContent('result.deleted {count=1}');
+        expect(screen.getByRole('status')).toHaveTextContent('result.deleted.one {count=1}');
     });
 
     it('disables every action while a deletion runs', () => {

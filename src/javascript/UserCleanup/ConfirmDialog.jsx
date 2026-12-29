@@ -1,6 +1,7 @@
 import PropTypes from 'prop-types';
 import {useTranslation} from 'react-i18next';
 import {Button, Modal, ModalBody, ModalFooter, ModalHeader, Typography} from '@jahia/moonstone';
+import {countKey} from './messageKeys';
 import styles from './UserCleanup.module.scss';
 
 /**
@@ -16,13 +17,13 @@ export const ConfirmDialog = ({isOpen, kind, count, onCancel, onConfirm}) => {
             <ModalHeader id={titleId} title={t('confirm.title')}/>
             <ModalBody>
                 <div id={bodyId}>
-                    <Typography>{t(`confirm.${kind}`, {count})}</Typography>
+                    <Typography>{t(countKey(`confirm.${kind}`, count), {count})}</Typography>
                     <Typography>{t('confirm.providers')}</Typography>
                 </div>
             </ModalBody>
             <ModalFooter className={styles.uct_dialogFooter}>
                 <Button size="big" variant="outlined" label={t('confirm.cancel')} onClick={onCancel}/>
-                <Button size="big" color="danger" data-testid="uct-confirm" label={t('confirm.delete', {count})} onClick={onConfirm}/>
+                <Button size="big" color="danger" data-testid="uct-confirm" label={t(countKey('confirm.delete', count), {count})} onClick={onConfirm}/>
             </ModalFooter>
         </Modal>
     );

@@ -56,20 +56,30 @@
   },
   "confirm": {
     "title": "Supprimer les entrées sélectionnées ?",
-    "ACE_one": "{{count}} permission sera supprimée. Cette action est irréversible.",
-    "ACE_other": "{{count}} permissions seront supprimées. Cette action est irréversible.",
-    "MEMBER_one": "{{count}} appartenance à un groupe sera supprimée. Cette action est irréversible.",
-    "MEMBER_other": "{{count}} appartenances à des groupes seront supprimées. Cette action est irréversible.",
+    "ACE": {
+      "one": "{{count}} permission sera supprimée. Cette action est irréversible.",
+      "other": "{{count}} permissions seront supprimées. Cette action est irréversible."
+    },
+    "MEMBER": {
+      "one": "{{count}} appartenance à un groupe sera supprimée. Cette action est irréversible.",
+      "other": "{{count}} appartenances à des groupes seront supprimées. Cette action est irréversible."
+    },
     "providers": "Assurez-vous qu'aucun fournisseur externe n'est arrêté : ses utilisateurs perdraient ces entrées.",
     "cancel": "Annuler",
-    "delete_one": "Supprimer {{count}} entrée",
-    "delete_other": "Supprimer {{count}} entrées"
+    "delete": {
+      "one": "Supprimer {{count}} entrée",
+      "other": "Supprimer {{count}} entrées"
+    }
   },
   "result": {
-    "deleted_one": "{{count}} entrée supprimée.",
-    "deleted_other": "{{count}} entrées supprimées.",
-    "refused_one": "{{count}} entrée n'a pas été supprimée :",
-    "refused_other": "{{count}} entrées n'ont pas été supprimées :"
+    "deleted": {
+      "one": "{{count}} entrée supprimée.",
+      "other": "{{count}} entrées supprimées."
+    },
+    "refused": {
+      "one": "{{count}} entrée n'a pas été supprimée :",
+      "other": "{{count}} entrées n'ont pas été supprimées :"
+    }
   },
   "refusal": {
     "NOT_FOUND": "Cette entrée n'existe plus.",

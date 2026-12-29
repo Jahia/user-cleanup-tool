@@ -18,3 +18,9 @@ export const errorKey = (error, fallback) => {
 
 /** Returns the translation key of the status of an entry that is not deleted. */
 export const refusalKey = status => `refusal.${REFUSALS.includes(status) ? status : 'FAILED'}`;
+
+/**
+ * Returns the key of the text for one entry or for several. The plural keys of i18next are not used, as the ones that it
+ * looks for depend on the JSON format that Jahia sets.
+ */
+export const countKey = (key, count) => `${key}.${count === 1 ? 'one' : 'other'}`;

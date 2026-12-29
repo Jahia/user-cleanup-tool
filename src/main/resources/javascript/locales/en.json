@@ -56,20 +56,30 @@
   },
   "confirm": {
     "title": "Delete the selected entries?",
-    "ACE_one": "{{count}} permission will be deleted. You cannot undo this.",
-    "ACE_other": "{{count}} permissions will be deleted. You cannot undo this.",
-    "MEMBER_one": "{{count}} group membership will be deleted. You cannot undo this.",
-    "MEMBER_other": "{{count}} group memberships will be deleted. You cannot undo this.",
+    "ACE": {
+      "one": "{{count}} permission will be deleted. You cannot undo this.",
+      "other": "{{count}} permissions will be deleted. You cannot undo this."
+    },
+    "MEMBER": {
+      "one": "{{count}} group membership will be deleted. You cannot undo this.",
+      "other": "{{count}} group memberships will be deleted. You cannot undo this."
+    },
     "providers": "Make sure that no external provider is stopped: its users would lose these entries.",
     "cancel": "Cancel",
-    "delete_one": "Delete {{count}} entry",
-    "delete_other": "Delete {{count}} entries"
+    "delete": {
+      "one": "Delete {{count}} entry",
+      "other": "Delete {{count}} entries"
+    }
   },
   "result": {
-    "deleted_one": "{{count}} entry deleted.",
-    "deleted_other": "{{count}} entries deleted.",
-    "refused_one": "{{count}} entry was not deleted:",
-    "refused_other": "{{count}} entries were not deleted:"
+    "deleted": {
+      "one": "{{count}} entry deleted.",
+      "other": "{{count}} entries deleted."
+    },
+    "refused": {
+      "one": "{{count}} entry was not deleted:",
+      "other": "{{count}} entries were not deleted:"
+    }
   },
   "refusal": {
     "NOT_FOUND": "This entry no longer exists.",

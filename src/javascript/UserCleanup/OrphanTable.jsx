@@ -3,7 +3,8 @@ import {useTranslation} from 'react-i18next';
 import {Table, TableBody, TableBodyCell, TableHead, TableHeadCell, TableRow} from '@jahia/moonstone';
 import styles from './UserCleanup.module.scss';
 
-const SELECT_WIDTH = '60px';
+// The target of 44 pixels, and the padding of the cell on both sides
+const SELECT_WIDTH = '76px';
 
 /** The entries of one page. An access control entry names its principal, a member has the name of its user. */
 export const OrphanTable = ({kind, entries, selected, labelledBy, isDisabled, onSelect}) => {
@@ -41,7 +42,7 @@ export const OrphanTable = ({kind, entries, selected, labelledBy, isDisabled, on
             </TableHead>
             <TableBody>
                 {entries.map(({id, name, path, nodeType, reference}) => (
-                    <TableRow key={id}>
+                    <TableRow key={id} className={styles.uct_row}>
                         <TableBodyCell width={SELECT_WIDTH}>
                             <label className={styles.uct_checkboxLabel}>
                                 <input
@@ -54,8 +55,8 @@ export const OrphanTable = ({kind, entries, selected, labelledBy, isDisabled, on
                                 />
                             </label>
                         </TableBodyCell>
-                        <TableBodyCell className={styles.uct_breakable}>{kind === 'ACE' ? reference : name}</TableBodyCell>
-                        <TableBodyCell className={styles.uct_breakable}>{path}</TableBodyCell>
+                        <TableBodyCell><span className={styles.uct_breakable}>{kind === 'ACE' ? reference : name}</span></TableBodyCell>
+                        <TableBodyCell><span className={styles.uct_breakable}>{path}</span></TableBodyCell>
                         <TableBodyCell width="160px">{nodeType}</TableBodyCell>
                     </TableRow>
                 ))}
